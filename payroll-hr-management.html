@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام كشوف المرتبات وإدارة الموارد البشرية - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .payroll-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .payroll-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .payroll-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .payroll-header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .payroll-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .payroll-content {
+            padding: 2rem;
+        }
+        
+        .payroll-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .payroll-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .payroll-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #f59e0b;
+        }
+        
+        .payroll-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+        
+        .payroll-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .payroll-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .payroll-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .payroll-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f59e0b;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .payroll-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .payroll-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .payroll-btn.primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        .payroll-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        
+        .payroll-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .payroll-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #f59e0b;
+        }
+        
+        .employees-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .section-btn.primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        .section-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        
+        .section-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .section-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #f59e0b;
+        }
+        
+        .employees-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .employee-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .employee-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #f59e0b;
+        }
+        
+        .employee-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .employee-avatar {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        .employee-details {
+            flex: 1;
+        }
+        
+        .employee-name {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .employee-position {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .employee-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .employee-status.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .employee-status.on-leave {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .employee-status.inactive {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .employee-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .employee-stat {
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .employee-stat i {
+            margin-left: 0.5rem;
+            color: #f59e0b;
+        }
+        
+        .employee-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .employee-action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .employee-action-btn.edit {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .employee-action-btn.edit:hover {
+            background: #2563eb;
+        }
+        
+        .employee-action-btn.payroll {
+            background: #10b981;
+            color: white;
+        }
+        
+        .employee-action-btn.payroll:hover {
+            background: #059669;
+        }
+        
+        .employee-action-btn.leave {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .employee-action-btn.leave:hover {
+            background: #d97706;
+        }
+        
+        .payroll-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .payroll-table {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        
+        .payroll-table thead {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        
+        .payroll-table th {
+            padding: 1rem;
+            text-align: right;
+            font-weight: bold;
+            color: white;
+            border-bottom: 2px solid #334155;
+        }
+        
+        .payroll-table td {
+            padding: 1rem;
+            color: #cbd5e1;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .payroll-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .payroll-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .payroll-status.paid {
+            background: #10b981;
+            color: white;
+        }
+        
+        .payroll-status.pending {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .payroll-status.overdue {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .attendance-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .attendance-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .attendance-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #f59e0b;
+        }
+        
+        .attendance-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .attendance-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .attendance-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .analytics-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .analytics-change.positive {
+            background: #10b981;
+            color: white;
+        }
+        
+        .analytics-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #334155;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            resize: vertical;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #f59e0b;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        @media (max-width: 768px) {
+            .payroll-header h1 {
+                font-size: 2rem;
+            }
+            
+            .payroll-content {
+                padding: 1rem;
+            }
+            
+            .payroll-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .employee-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .payroll-table {
+                font-size: 0.875rem;
+            }
+            
+            .attendance-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="payroll-container">
+        <!-- Header -->
+        <header class="payroll-header">
+            <h1>نظام كشوف المرتبات وإدارة الموارد البشرية</h1>
+            <p>إدارة شؤون الموظفين والرواتب والحضور والانصراف</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="payroll-content">
+            <!-- Payroll Dashboard -->
+            <div class="payroll-dashboard">
+                <!-- Employee Management -->
+                <div class="payroll-card">
+                    <div class="payroll-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="payroll-title">إدارة الموظفين</h3>
+                    <p class="payroll-description">
+                        إضافة وتعديل وإدارة بيانات الموظفين والمعلومات الشخصية
+                    </p>
+                    <div class="payroll-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">إجمالي الموظفين</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">في إجازة</div>
+                        </div>
+                    </div>
+                    <div class="payroll-actions">
+                        <button class="payroll-btn primary" onclick="payrollSystem.addEmployee()">
+                            إضافة موظف
+                        </button>
+                        <button class="payroll-btn secondary" onclick="payrollSystem.viewAllEmployees()">
+                            عرض الكل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Payroll Processing -->
+                <div class="payroll-card">
+                    <div class="payroll-icon">
+                        <i class="fas fa-money-check-alt"></i>
+                    </div>
+                    <h3 class="payroll-title">معالجة الرواتب</h3>
+                    <p class="payroll-description">
+                        حساب وإصدار كشوف المرتبات الشهرية والحوافز والخصومات
+                    </p>
+                    <div class="payroll-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">89,500</div>
+                            <div class="stat-label">إجمالي الرواتب</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">18</div>
+                            <div class="stat-label">تم الصرف</div>
+                        </div>
+                    </div>
+                    <div class="payroll-actions">
+                        <button class="payroll-btn primary" onclick="payrollSystem.processPayroll()">
+                            معالجة الرواتب
+                        </button>
+                        <button class="payroll-btn secondary" onclick="payrollSystem.viewPayrollHistory()">
+                            السجل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Attendance Tracking -->
+                <div class="payroll-card">
+                    <div class="payroll-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="payroll-title">تتبع الحضور</h3>
+                    <p class="payroll-description">
+                        تسجيل الحضور والانصراف وحساب ساعات العمل والإجازات
+                    </p>
+                    <div class="payroll-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">21</div>
+                            <div class="stat-label">حضور اليوم</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">94%</div>
+                            <div class="stat-label">معدل الحضور</div>
+                        </div>
+                    </div>
+                    <div class="payroll-actions">
+                        <button class="payroll-btn primary" onclick="payrollSystem.markAttendance()">
+                            تسجيل الحضور
+                        </button>
+                        <button class="payroll-btn secondary" onclick="payrollSystem.viewAttendanceReport()">
+                            تقارير الحضور
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employees Section -->
+            <div class="employees-section">
+                <div class="section-header">
+                    <h2 class="section-title">قائمة الموظفين</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="payrollSystem.refreshEmployees()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="payrollSystem.addEmployee()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة موظف
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="employees-grid" id="employeesGrid">
+                    <!-- Employees will be populated here -->
+                </div>
+            </div>
+
+            <!-- Payroll Section -->
+            <div class="payroll-section">
+                <div class="section-header">
+                    <h2 class="section-title">كشوف المرتبات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="payrollSystem.exportPayroll()">
+                            <i class="fas fa-download ml-1"></i>
+                            تصدير
+                        </button>
+                        <button class="section-btn primary" onclick="payrollSystem.processPayroll()">
+                            <i class="fas fa-calculator ml-1"></i>
+                            معالجة الرواتب
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="payroll-table">
+                        <thead>
+                            <tr>
+                                <th>الموظف</th>
+                                <th>المنصب</th>
+                                <th>الراتب الأساسي</th>
+                                <th>الساعات الإضافية</th>
+                                <th>الخصومات</th>
+                                <th>الصافي</th>
+                                <th>الحالة</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollTableBody">
+                            <!-- Payroll data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance Section -->
+            <div class="attendance-section">
+                <div class="section-header">
+                    <h2 class="section-title">إحصائيات الحضور</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="payrollSystem.viewAttendanceCalendar()">
+                            <i class="fas fa-calendar ml-1"></i>
+                            تقويم الحضور
+                        </button>
+                        <button class="section-btn primary" onclick="payrollSystem.markAttendance()">
+                            <i class="fas fa-user-clock ml-1"></i>
+                            تسجيل الحضور
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="attendance-grid" id="attendanceGrid">
+                    <!-- Attendance cards will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2 class="section-title">لوحة التحليلات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="payrollSystem.refreshAnalytics()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="payrollSystem.generateHRReport()">
+                            <i class="fas fa-file-alt ml-1"></i>
+                            تقرير الموارد البشرية
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid" id="analyticsGrid">
+                    <!-- Analytics cards will be populated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="employeeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة موظف جديد</h3>
+                <button class="modal-close" onclick="payrollSystem.closeModal('employeeModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="employeeForm">
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل</label>
+                    <input type="text" class="form-input" id="employeeName" placeholder="أدخل اسم الموظف" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" id="employeeEmail" placeholder="أدخل البريد الإلكتروني" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-input" id="employeePhone" placeholder="أدخل رقم الهاتف" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المنصب</label>
+                    <select class="form-select" id="employeePosition" required>
+                        <option value="">اختر المنصب</option>
+                        <option value="manager">مدير</option>
+                        <option value="chef">رئيس الطهاة</option>
+                        <option value="cook">طباخ</option>
+                        <option value="waiter">نادل</option>
+                        <option value="cashier">أمين صندوق</option>
+                        <option value="cleaner">عامل نظافة</option>
+                        <option value="security">حراس أمن</option>
+                        <option value="reception">موظف استقبال</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الراتب الأساسي</label>
+                    <input type="number" class="form-input" id="employeeSalary" placeholder="أدخل الراتب الأساسي" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ التوظيف</label>
+                    <input type="date" class="form-input" id="employeeHireDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع العقد</label>
+                    <select class="form-select" id="employeeContractType">
+                        <option value="full-time">دوام كامل</option>
+                        <option value="part-time">دوام جزئي</option>
+                        <option value="contract">عقد مؤقت</option>
+                        <option value="internship">تدريب</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات إضافية</label>
+                    <textarea class="form-textarea" id="employeeNotes" rows="3" placeholder="أي ملاحظات إضافية عن الموظف..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="payrollSystem.closeModal('employeeModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        إضافة الموظف
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Process Payroll Modal -->
+    <div id="payrollModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">معالجة كشف الرواتب</h3>
+                <button class="modal-close" onclick="payrollSystem.closeModal('payrollModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="payrollForm">
+                <div class="form-group">
+                    <label class="form-label">الشهر</label>
+                    <select class="form-select" id="payrollMonth" required>
+                        <option value="1">يناير</option>
+                        <option value="2">فبراير</option>
+                        <option value="3">مارس</option>
+                        <option value="4">أبريل</option>
+                        <option value="5">مايو</option>
+                        <option value="6">يونيو</option>
+                        <option value="7">يوليو</option>
+                        <option value="8">أغسطس</option>
+                        <option value="9">سبتمبر</option>
+                        <option value="10">أكتوبر</option>
+                        <option value="11">نوفمبر</option>
+                        <option value="12">ديسمبر</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">السنة</label>
+                    <input type="number" class="form-input" id="payrollYear" value="2024" min="2020" max="2030" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ الصرف</label>
+                    <input type="date" class="form-input" id="payrollDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">معدل الساعات الإضافية</label>
+                    <input type="number" class="form-input" id="overtimeRate" value="1.5" step="0.1" min="1" max="3" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الخصومات القياسية</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="ml-2" checked> التأمين الصحي (5%)
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="ml-2" checked> التقاعد (7%)
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="ml-2"> ضريبة الدخل
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="payrollSystem.closeModal('payrollModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        حساب الرواتب
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/payroll-hr-management.js"></script>
+</body>
+</html>

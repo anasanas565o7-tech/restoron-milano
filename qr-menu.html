@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القائمة الرقمية - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <link href="css/mobile.css" rel="stylesheet">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        .qr-menu-container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f9fafb;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .category-tab {
+            background: white;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-tab:hover {
+            border-color: #e5e7eb;
+        }
+        
+        .category-tab.active {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .menu-item-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .menu-item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .menu-item-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .menu-item-card:hover .menu-item-image {
+            transform: scale(1.05);
+        }
+        
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .add-to-cart-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .add-to-cart-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .cart-fab {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 40;
+        }
+        
+        .cart-fab:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .search-bar {
+            background: white;
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus-within {
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.2);
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .cart-modal {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 1.5rem 1.5rem 0 0;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 50;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .cart-modal.open {
+            transform: translateY(0);
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #7c3aed;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: #6d28d9;
+        }
+        
+        .quantity-display {
+            width: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .item-customization {
+            background: #f9fafb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .customization-option {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .customization-option:hover {
+            border-color: #7c3aed;
+        }
+        
+        .customization-option.selected {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="qr-menu-container">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-4 sticky top-0 z-40">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-3">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">القائمة الرقمية</h1>
+                        <p class="text-sm opacity-90">مطعم روما الإيطالي</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-3">
+                    <button onclick="qrMenu.showTableInfo()" class="bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm">
+                        <i class="fas fa-table ml-1"></i>
+                        الطاولة 5
+                    </button>
+                    <button onclick="qrMenu.showLanguageSelector()" class="bg-white bg-opacity-20 p-2 rounded-full">
+                        <i class="fas fa-globe"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="p-4">
+            <div class="search-bar flex items-center">
+                <i class="fas fa-search text-gray-400 ml-3"></i>
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="ابحث عن طعام أو مشروب..."
+                    class="flex-1 bg-transparent outline-none text-gray-700 placeholder-gray-400"
+                    oninput="qrMenu.handleSearch(this.value)"
+                >
+                <button onclick="qrMenu.clearSearch()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="px-4 mb-4">
+            <div class="flex space-x-reverse space-x-2 overflow-x-auto pb-2" id="categoriesContainer">
+                <!-- Categories will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="px-4 mb-4">
+            <div class="flex space-x-reverse space-x-2 overflow-x-auto pb-2">
+                <button class="filter-chip" onclick="qrMenu.toggleFilter('vegetarian')">
+                    <i class="fas fa-leaf ml-1"></i>
+                    نباتي
+                </button>
+                <button class="filter-chip" onclick="qrMenu.toggleFilter('spicy')">
+                    <i class="fas fa-pepper-hot ml-1"></i>
+                    حار
+                </button>
+                <button class="filter-chip" onclick="qrMenu.toggleFilter('gluten-free')">
+                    <i class="fas fa-bread-slice ml-1"></i>
+                    خالي من الجلوتين
+                </button>
+                <button class="filter-chip" onclick="qrMenu.toggleFilter('popular')">
+                    <i class="fas fa-star ml-1"></i>
+                    شائع
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Items -->
+        <main class="px-4 pb-24">
+            <div id="menuItemsContainer" class="grid grid-cols-1 gap-4">
+                <!-- Menu items will be populated by JavaScript -->
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden">
+                <div class="space-y-4">
+                    ${Array(3).fill().map(() => `
+                        <div class="bg-white rounded-lg overflow-hidden">
+                            <div class="loading-skeleton h-48"></div>
+                            <div class="p-4">
+                                <div class="loading-skeleton h-6 w-3/4 mb-2 rounded"></div>
+                                <div class="loading-skeleton h-4 w-full mb-2 rounded"></div>
+                                <div class="loading-skeleton h-8 w-1/4 rounded"></div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-12">
+                <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">لا توجد نتائج</h3>
+                <p class="text-gray-500">جرب البحث بكلمات مختلفة</p>
+            </div>
+        </main>
+
+        <!-- Cart FAB -->
+        <button class="cart-fab" onclick="qrMenu.showCart()">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="cartBadge" class="cart-badge hidden">0</span>
+        </button>
+
+        <!-- Cart Modal -->
+        <div id="cartModal" class="cart-modal">
+            <div class="p-4">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">السلة</h3>
+                    <button onclick="qrMenu.hideCart()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div id="cartItems" class="space-y-4 mb-6">
+                    <!-- Cart items will be populated here -->
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-lg font-semibold">المجموع:</span>
+                        <span id="cartTotal" class="text-xl font-bold text-purple-600">0 ر.س</span>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <button onclick="qrMenu.addSpecialInstructions()" class="w-full bg-gray-100 text-gray-700 py-3 rounded-lg hover:bg-gray-200 transition">
+                            <i class="fas fa-comment ml-2"></i>
+                            إضافة تعليمات خاصة
+                        </button>
+                        <button onclick="qrMenu.proceedToCheckout()" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition">
+                            <i class="fas fa-credit-card ml-2"></i>
+                            إتمام الطلب
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item Detail Modal -->
+        <div id="itemDetailModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-end">
+            <div class="bg-white w-full max-h-[80vh] overflow-y-auto rounded-t-2xl slide-up">
+                <div id="itemDetailContent">
+                    <!-- Item detail will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Special Instructions Modal -->
+        <div id="instructionsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg p-6 max-w-md w-full">
+                <h3 class="text-xl font-bold mb-4">تعليمات خاصة</h3>
+                <textarea 
+                    id="specialInstructions"
+                    placeholder="أضف أي تعليمات خاصة للطلب..."
+                    class="w-full p-3 border border-gray-300 rounded-lg resize-none"
+                    rows="4"
+                ></textarea>
+                <div class="flex space-x-reverse space-x-3 mt-4">
+                    <button onclick="qrMenu.saveInstructions()" class="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                        حفظ
+                    </button>
+                    <button onclick="qrMenu.closeInstructionsModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/qr-menu.js"></script>
+</body>
+</html>

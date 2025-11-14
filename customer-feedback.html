@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام آراء العملاء والاستبيانات - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .feedback-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .feedback-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .rating-stars {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .rating-stars .star {
+            color: #fbbf24;
+            font-size: 1.25rem;
+        }
+        
+        .rating-stars .star.empty {
+            color: #e5e7eb;
+        }
+        
+        .sentiment-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .sentiment-badge.positive {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .sentiment-badge.neutral {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .sentiment-badge.negative {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .stats-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        
+        .survey-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .survey-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .survey-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .survey-status.active {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .survey-status.draft {
+            background: #e0e7ff;
+            color: #6366f1;
+        }
+        
+        .survey-status.completed {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .danger-btn {
+            background: #ef4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .danger-btn:hover {
+            background: #dc2626;
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-right: 3rem;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+        
+        .feedback-chart {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-item {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .answer-option {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: white;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .answer-option:hover {
+            background: #f3f4f6;
+        }
+        
+        .answer-option input[type="radio"],
+        .answer-option input[type="checkbox"] {
+            margin-left: 0.5rem;
+        }
+        
+        .rating-input {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        
+        .rating-input .star {
+            font-size: 2rem;
+            color: #e5e7eb;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .rating-input .star:hover,
+        .rating-input .star.active {
+            color: #fbbf24;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 2rem;
+            height: 0.5rem;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            height: 100%;
+            border-radius: 2rem;
+            transition: width 0.3s ease;
+        }
+        
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            background: #e5e7eb;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+        
+        .tag.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .tag.green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .tag.red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-6">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-comments text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">نظام آراء العملاء والاستبيانات</h1>
+                        <p class="text-purple-200">جمع وتحليل آراء العملاء</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="feedbackSystem.showCreateSurveyModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        استبيان جديد
+                    </button>
+                    <button onclick="feedbackSystem.showFeedbackModal()" class="secondary-btn">
+                        <i class="fas fa-star ml-2"></i>
+                        طلب رأي
+                    </button>
+                    <button onclick="feedbackSystem.exportReports()" class="secondary-btn">
+                        <i class="fas fa-download ml-2"></i>
+                        تصدير التقارير
+                    </button>
+                    <button onclick="feedbackSystem.refreshData()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sync ml-2"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <div class="stats-card">
+                <i class="fas fa-comments text-3xl text-purple-600 mb-2"></i>
+                <div class="stats-value" id="totalFeedback">0</div>
+                <div class="stats-label">إجمالي الآراء</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-star text-3xl text-yellow-600 mb-2"></i>
+                <div class="stats-value" id="avgRating">0.0</div>
+                <div class="stats-label">متوسط التقييم</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-smile text-3xl text-green-600 mb-2"></i>
+                <div class="stats-value" id="positiveFeedback">0%</div>
+                <div class="stats-label">الآراء الإيجابية</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-clipboard-list text-3xl text-blue-600 mb-2"></i>
+                <div class="stats-value" id="activeSurveys">0</div>
+                <div class="stats-label">استبيانات نشطة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-chart-line text-3xl text-orange-600 mb-2"></i>
+                <div class="stats-value" id="responseRate">0%</div>
+                <div class="stats-label">معدل الاستجابة</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg mb-6">
+            <div class="flex border-b">
+                <button class="tab-button active" onclick="feedbackSystem.switchTab('feedback')">الآراء والتعليقات</button>
+                <button class="tab-button" onclick="feedbackSystem.switchTab('surveys')">الاستبيانات</button>
+                <button class="tab-button" onclick="feedbackSystem.switchTab('analytics')">التحليلات</button>
+                <button class="tab-button" onclick="feedbackSystem.switchTab('settings')">الإعدادات</button>
+            </div>
+
+            <!-- Feedback Tab -->
+            <div id="feedbackTab" class="tab-content active p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex flex-wrap gap-2">
+                        <button class="filter-chip active" onclick="feedbackSystem.filterFeedback('all')">الكل</button>
+                        <button class="filter-chip" onclick="feedbackSystem.filterFeedback('positive')">إيجابي</button>
+                        <button class="filter-chip" onclick="feedbackSystem.filterFeedback('neutral')">محايد</button>
+                        <button class="filter-chip" onclick="feedbackSystem.filterFeedback('negative')">سلبي</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="search-box">
+                            <input type="text" placeholder="البحث عن آراء..." class="form-input pr-10" onkeyup="feedbackSystem.searchFeedback(this.value)">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <select class="form-select" onchange="feedbackSystem.sortFeedback(this.value)">
+                            <option value="date">حسب التاريخ</option>
+                            <option value="rating">حسب التقييم</option>
+                            <option value="helpful">حسب الفائدة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="feedbackList" class="space-y-4">
+                    <!-- Feedback items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Surveys Tab -->
+            <div id="surveysTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold">الاستبيانات</h3>
+                    <button onclick="feedbackSystem.showCreateSurveyModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        إنشاء استبيان
+                    </button>
+                </div>
+
+                <div id="surveysList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Survey cards will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="tab-content p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="feedback-chart">
+                        <h3 class="font-bold mb-4">توزيع التقييمات</h3>
+                        <canvas id="ratingDistributionChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="feedback-chart">
+                        <h3 class="font-bold mb-4">الآراء حسب الفترة</h3>
+                        <canvas id="feedbackTrendChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="feedback-chart">
+                        <h3 class="font-bold mb-4">الكلمات المفتاحية</h3>
+                        <div id="keywordsCloud" class="flex flex-wrap gap-2">
+                            <!-- Keywords will be populated here -->
+                        </div>
+                    </div>
+                    <div class="feedback-chart">
+                        <h3 class="font-bold mb-4">أكثر الأصناف تقييماً</h3>
+                        <canvas id="itemRatingChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content p-6">
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">إعدادات جمع الآراء</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">تفعيل جمع الآراء التلقائي</label>
+                                <select class="form-select">
+                                    <option value="enabled">مفعل</option>
+                                    <option value="disabled">معطل</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">توقيت إرسال طلب الرأي</label>
+                                <select class="form-select">
+                                    <option value="immediate">فوراً بعد الوجبة</option>
+                                    <option value="1hour">بعد ساعة</option>
+                                    <option value="24hours">بعد 24 ساعة</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">قنوات جمع الآراء</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                البريد الإلكتروني
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                الرسائل النصية
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                التطبيق
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="ml-2">
+                                QR Code
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">الإشعارات</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                إشعار عند رأي سلبي
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                إشعار يومي بالملخص
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="ml-2">
+                                إشعار أسبوعي بالتحليلات
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button class="action-btn">حفظ الإعدادات</button>
+                        <button class="secondary-btn">إعادة تعيين</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Feedback Details Modal -->
+    <div id="feedbackDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تفاصيل الرأي</h3>
+                <button onclick="feedbackSystem.closeModal('feedbackDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="feedbackDetailsContent">
+                <!-- Feedback details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Survey Modal -->
+    <div id="createSurveyModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إنشاء استبيان جديد</h3>
+                <button onclick="feedbackSystem.closeModal('createSurveyModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="createSurveyForm" class="space-y-4">
+                <div class="form-group">
+                    <label class="form-label">عنوان الاستبيان</label>
+                    <input type="text" name="title" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الوصف</label>
+                    <textarea name="description" class="form-textarea" rows="3" required></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">تاريخ البدء</label>
+                        <input type="date" name="startDate" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">تاريخ الانتهاء</label>
+                        <input type="date" name="endDate" class="form-input" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="form-label">الأسئلة</label>
+                        <button type="button" onclick="feedbackSystem.addQuestion()" class="secondary-btn text-sm">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة سؤال
+                        </button>
+                    </div>
+                    
+                    <div id="questionsList" class="space-y-3">
+                        <!-- Questions will be added here -->
+                    </div>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 action-btn">
+                        إنشاء الاستبيان
+                    </button>
+                    <button type="button" onclick="feedbackSystem.closeModal('createSurveyModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Feedback Request Modal -->
+    <div id="feedbackRequestModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">طلب رأي من العميل</h3>
+                <button onclick="feedbackSystem.closeModal('feedbackRequestModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="feedbackRequestForm" class="space-y-4">
+                <div class="form-group">
+                    <label class="form-label">اختر العميل</label>
+                    <select name="customerId" class="form-select" required>
+                        <option value="">اختر العميل</option>
+                        <!-- Customer options will be populated here -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رقم الطلب</label>
+                    <input type="text" name="orderId" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">قناة الإرسال</label>
+                    <select name="channel" class="form-select" required>
+                        <option value="email">بريد إلكتروني</option>
+                        <option value="sms">رسالة نصية</option>
+                        <option value="app">التطبيق</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رسالة مخصصة (اختياري)</label>
+                    <textarea name="customMessage" class="form-textarea" rows="3" placeholder="أضف رسالة مخصصة للعميل..."></textarea>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 action-btn">
+                        إرسال طلب الرأي
+                    </button>
+                    <button type="button" onclick="feedbackSystem.closeModal('feedbackRequestModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/customer-feedback.js"></script>
+</body>
+</html>

@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام أتمتة التسويق والحملات - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .campaign-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        }
+        
+        .campaign-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .campaign-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .campaign-status.active {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .campaign-status.scheduled {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .campaign-status.completed {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .campaign-status.paused {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #7c3aed, #6d28d9, #7c3aed);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .stats-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .stats-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        
+        .automation-rule {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .automation-rule:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .rule-trigger {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rule-action {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            background: #ede9fe;
+            border-radius: 0.5rem;
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .danger-btn {
+            background: #ef4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .danger-btn:hover {
+            background: #dc2626;
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-right: 3rem;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 2rem;
+            height: 0.5rem;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            height: 100%;
+            border-radius: 2rem;
+            transition: width 0.3s ease;
+        }
+        
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            background: #e5e7eb;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+        
+        .tag.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .tag.green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .tag.red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .tag.purple {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+        
+        .audience-segment {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .audience-segment:hover {
+            border-color: #7c3aed;
+        }
+        
+        .audience-segment.selected {
+            border-color: #7c3aed;
+            background: #ede9fe;
+        }
+        
+        .email-template {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .email-template:hover {
+            border-color: #7c3aed;
+        }
+        
+        .email-template.selected {
+            border-color: #7c3aed;
+            background: #ede9fe;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-right: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: 0.5rem;
+            top: 0.5rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            background: #7c3aed;
+            border-radius: 50%;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            right: 0.875rem;
+            top: 1.25rem;
+            width: 2px;
+            height: calc(100% - 0.75rem);
+            background: #e5e7eb;
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .metric-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-6">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-bullhorn text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">نظام أتمتة التسويق والحملات</h1>
+                        <p class="text-purple-200">إدارة الحملات التسويقية الذكية</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="marketingSystem.showCreateCampaignModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        حملة جديدة
+                    </button>
+                    <button onclick="marketingSystem.showAutomationRulesModal()" class="secondary-btn">
+                        <i class="fas fa-robot ml-2"></i>
+                        قواعد أتمتة
+                    </button>
+                    <button onclick="marketingSystem.exportReports()" class="secondary-btn">
+                        <i class="fas fa-download ml-2"></i>
+                        تصدير التقارير
+                    </button>
+                    <button onclick="marketingSystem.refreshData()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sync ml-2"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <div class="stats-card">
+                <i class="fas fa-bullhorn text-3xl text-purple-600 mb-2"></i>
+                <div class="stats-value" id="totalCampaigns">0</div>
+                <div class="stats-label">إجمالي الحملات</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-play-circle text-3xl text-green-600 mb-2"></i>
+                <div class="stats-value" id="activeCampaigns">0</div>
+                <div class="stats-label">حملات نشطة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-users text-3xl text-blue-600 mb-2"></i>
+                <div class="stats-value" id="totalReach">0</div>
+                <div class="stats-label">إجمالي الوصول</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-percentage text-3xl text-orange-600 mb-2"></i>
+                <div class="stats-value" id="avgConversion">0%</div>
+                <div class="stats-label">متوسط التحويل</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-chart-line text-3xl text-pink-600 mb-2"></i>
+                <div class="stats-value" id="roi">0%</div>
+                <div class="stats-label">عائد الاستثمار</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg mb-6">
+            <div class="flex border-b">
+                <button class="tab-button active" onclick="marketingSystem.switchTab('campaigns')">الحملات التسويقية</button>
+                <button class="tab-button" onclick="marketingSystem.switchTab('automation')">الأتمتة</button>
+                <button class="tab-button" onclick="marketingSystem.switchTab('analytics')">التحليلات</button>
+                <button class="tab-button" onclick="marketingSystem.switchTab('templates')">القوالب</button>
+                <button class="tab-button" onclick="marketingSystem.switchTab('settings')">الإعدادات</button>
+            </div>
+
+            <!-- Campaigns Tab -->
+            <div id="campaignsTab" class="tab-content active p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex flex-wrap gap-2">
+                        <button class="filter-chip active" onclick="marketingSystem.filterCampaigns('all')">الكل</button>
+                        <button class="filter-chip" onclick="marketingSystem.filterCampaigns('active')">نشطة</button>
+                        <button class="filter-chip" onclick="marketingSystem.filterCampaigns('scheduled')">مجدولة</button>
+                        <button class="filter-chip" onclick="marketingSystem.filterCampaigns('completed')">مكتملة</button>
+                        <button class="filter-chip" onclick="marketingSystem.filterCampaigns('paused')">متوقفة</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="search-box">
+                            <input type="text" placeholder="البحث عن حملات..." class="form-input pr-10" onkeyup="marketingSystem.searchCampaigns(this.value)">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <select class="form-select" onchange="marketingSystem.sortCampaigns(this.value)">
+                            <option value="date">حسب التاريخ</option>
+                            <option value="name">حسب الاسم</option>
+                            <option value="performance">حسب الأداء</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="campaignsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Campaign cards will be populated here -->
+                </div>
+            </div>
+
+            <!-- Automation Tab -->
+            <div id="automationTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold">قواعد الأتمتة</h3>
+                    <button onclick="marketingSystem.showAutomationRulesModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        إضافة قاعدة
+                    </button>
+                </div>
+
+                <div id="automationRulesList" class="space-y-4">
+                    <!-- Automation rules will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="tab-content p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-lg p-4 shadow">
+                        <h3 class="font-bold mb-4">أداء الحملات</h3>
+                        <canvas id="campaignPerformanceChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow">
+                        <h3 class="font-bold mb-4">التحويلات حسب القناة</h3>
+                        <canvas id="conversionByChannelChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow">
+                        <h3 class="font-bold mb-4">الوصول الشهري</h3>
+                        <canvas id="monthlyReachChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow">
+                        <h3 class="font-bold mb-4">عائد الاستثمار</h3>
+                        <canvas id="roiChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Tab -->
+            <div id="templatesTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold">قوالب البريد الإلكتروني</h3>
+                    <button onclick="marketingSystem.showCreateTemplateModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        إنشاء قالب
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="email-template" onclick="marketingSystem.selectTemplate(this, 'welcome')">
+                        <h4 class="font-bold mb-2">رسالة ترحيب</h4>
+                        <p class="text-sm text-gray-600 mb-3">رسالة ترحيب للعملاء الجدد</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">استخدام: 245</span>
+                            <button class="text-sm bg-purple-600 text-white px-2 py-1 rounded">استخدام</button>
+                        </div>
+                    </div>
+                    <div class="email-template" onclick="marketingSystem.selectTemplate(this, 'promotion')">
+                        <h4 class="font-bold mb-2">عرض ترويجي</h4>
+                        <p class="text-sm text-gray-600 mb-3">قالب للعروض والخصومات</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">استخدام: 189</span>
+                            <button class="text-sm bg-purple-600 text-white px-2 py-1 rounded">استخدام</button>
+                        </div>
+                    </div>
+                    <div class="email-template" onclick="marketingSystem.selectTemplate(this, 'birthday')">
+                        <h4 class="font-bold mb-2">تهنئة عيد ميلاد</h4>
+                        <p class="text-sm text-gray-600 mb-3">تهنئة للعملاء في عيد ميلادهم</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">استخدام: 156</span>
+                            <button class="text-sm bg-purple-600 text-white px-2 py-1 rounded">استخدام</button>
+                        </div>
+                    </div>
+                    <div class="email-template" onclick="marketingSystem.selectTemplate(this, 'abandoned')">
+                        <h4 class="font-bold mb-2">سلة متروكة</h4>
+                        <p class="text-sm text-gray-600 mb-3">تذكير للعملاء الذين لم يكملوا الطلب</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">استخدام: 98</span>
+                            <button class="text-sm bg-purple-600 text-white px-2 py-1 rounded">استخدام</button>
+                        </div>
+                    </div>
+                    <div class="email-template" onclick="marketingSystem.selectTemplate(this, 'feedback')">
+                        <h4 class="font-bold mb-2">طلب رأي</h4>
+                        <p class="text-sm text-gray-600 mb-3">طلب رأي بعد تجربة العميل</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">استخدام: 234</span>
+                            <button class="text-sm bg-purple-600 text-white px-2 py-1 rounded">استخدام</button>
+                        </div>
+                    </div>
+                    <div class="email-template" onclick="marketingSystem.selectTemplate(this, 'newsletter')">
+                        <h4 class="font-bold mb-2">نشرة إخبارية</h4>
+                        <p class="text-sm text-gray-600 mb-3">نشرة إخبارية شهرية</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">استخدام: 67</span>
+                            <button class="text-sm bg-purple-600 text-white px-2 py-1 rounded">استخدام</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content p-6">
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">إعدادات البريد الإلكتروني</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">مزود الخدمة</label>
+                                <select class="form-select">
+                                    <option value="smtp">SMTP</option>
+                                    <option value="sendgrid">SendGrid</option>
+                                    <option value="mailchimp">Mailchimp</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الحد الأقصى للإرسال اليومي</label>
+                                <input type="number" class="form-input" value="1000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">إعدادات الرسائل النصية</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">مزود الخدمة</label>
+                                <select class="form-select">
+                                    <option value="twilio">Twilio</option>
+                                    <option value="nexmo">Nexmo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الحد الأقصى للإرسال اليومي</label>
+                                <input type="number" class="form-input" value="500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">قنوات التسويق</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                البريد الإلكتروني
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                الرسائل النصية
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                وسائل التواصل الاجتماعي
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                الإشعارات داخل التطبيق
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">الإعدادات العامة</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                تفعيل التتبع والتحليلات
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="ml-2">
+                                إرسال تقارير أسبوعية
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="ml-2">
+                                حظر العملاء غير النشطين
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button class="action-btn">حفظ الإعدادات</button>
+                        <button class="secondary-btn">اختبار الإعدادات</button>
+                        <button class="secondary-btn">إعادة تعيين</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Campaign Modal -->
+    <div id="createCampaignModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إنشاء حملة تسويقية جديدة</h3>
+                <button onclick="marketingSystem.closeModal('createCampaignModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="createCampaignForm" class="space-y-4">
+                <div class="form-group">
+                    <label class="form-label">اسم الحملة</label>
+                    <input type="text" name="name" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع الحملة</label>
+                    <select name="type" class="form-select" required>
+                        <option value="">اختر النوع</option>
+                        <option value="email">بريد إلكتروني</option>
+                        <option value="sms">رسالة نصية</option>
+                        <option value="social">وسائل التواصل الاجتماعي</option>
+                        <option value="push">إشعارات التطبيق</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">تاريخ البدء</label>
+                        <input type="datetime-local" name="startDate" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">تاريخ الانتهاء</label>
+                        <input type="datetime-local" name="endDate" class="form-input" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الجمهور المستهدف</label>
+                    <div id="audienceSegments" class="space-y-2">
+                        <div class="audience-segment" onclick="marketingSystem.selectAudience(this, 'all')">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold">جميع العملاء</h4>
+                                    <p class="text-sm text-gray-600">1,234 عميل</p>
+                                </div>
+                                <i class="fas fa-check text-purple-600 hidden"></i>
+                            </div>
+                        </div>
+                        <div class="audience-segment" onclick="marketingSystem.selectAudience(this, 'active')">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold">العملاء النشطون</h4>
+                                    <p class="text-sm text-gray-600">856 عميل</p>
+                                </div>
+                                <i class="fas fa-check text-purple-600 hidden"></i>
+                            </div>
+                        </div>
+                        <div class="audience-segment" onclick="marketingSystem.selectAudience(this, 'vip')">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold">العملاء المميزون</h4>
+                                    <p class="text-sm text-gray-600">234 عميل</p>
+                                </div>
+                                <i class="fas fa-check text-purple-600 hidden"></i>
+                            </div>
+                        </div>
+                        <div class="audience-segment" onclick="marketingSystem.selectAudience(this, 'new')">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold">العملاء الجدد</h4>
+                                    <p class="text-sm text-gray-600">145 عميل</p>
+                                </div>
+                                <i class="fas fa-check text-purple-600 hidden"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">محتوى الرسالة</label>
+                    <textarea name="content" class="form-textarea" rows="4" placeholder="اكتب محتوى الرسالة..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الميزانية (ر.س)</label>
+                    <input type="number" name="budget" class="form-input" placeholder="0.00" step="0.01">
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 action-btn">
+                        إنشاء الحملة
+                    </button>
+                    <button type="button" onclick="marketingSystem.closeModal('createCampaignModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Automation Rules Modal -->
+    <div id="automationRulesModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إضافة قاعدة أتمتة جديدة</h3>
+                <button onclick="marketingSystem.closeModal('automationRulesModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="automationRuleForm" class="space-y-4">
+                <div class="form-group">
+                    <label class="form-label">اسم القاعدة</label>
+                    <input type="text" name="name" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الحدث المُشغل</label>
+                    <select name="trigger" class="form-select" required>
+                        <option value="">اختر الحدث</option>
+                        <option value="new_customer">عميل جديد</option>
+                        <option value="first_order">أول طلب</option>
+                        <option value="birthday">عيد ميلاد</option>
+                        <option value="abandoned_cart">سلة متروكة</option>
+                        <option value="inactive_customer">عميل غير نشط</option>
+                        <option value="low_balance">رصيد منخفض</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الإجراء</label>
+                    <select name="action" class="form-select" required>
+                        <option value="">اختر الإجراء</option>
+                        <option value="send_email">إرسال بريد إلكتروني</option>
+                        <option value="send_sms">إرسال رسالة نصية</option>
+                        <option value="add_points">إضافة نقاط</option>
+                        <option value="send_coupon">إرسال كوبون</option>
+                        <option value="create_task">إنشاء مهمة</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">التأخير (بالدقائق)</label>
+                    <input type="number" name="delay" class="form-input" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="active" checked class="ml-2">
+                        تفعيل القاعدة فوراً
+                    </label>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 action-btn">
+                        إضافة القاعدة
+                    </button>
+                    <button type="button" onclick="marketingSystem.closeModal('automationRulesModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/marketing-automation.js"></script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاشة عرض المطبخ - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <style>
+        body {
+            background: #1a1a1a;
+            color: white;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+        
+        .kitchen-display {
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+        }
+        
+        .order-column {
+            background: #2d2d2d;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-y: auto;
+            border: 2px solid #444;
+        }
+        
+        .order-column.new-orders {
+            border-color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+        
+        .order-column.preparing {
+            border-color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+        
+        .order-column.ready {
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .column-header {
+            background: linear-gradient(135deg, #444 0%, #333 100%);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .order-card {
+            background: #333;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid #555;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .order-card.priority {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, #4a1a1a 0%, #333 100%);
+        }
+        
+        .order-card.dine-in {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .order-card.takeaway {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .order-card.delivery {
+            border-left: 4px solid #10b981;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #555;
+        }
+        
+        .order-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+        
+        .order-time {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+        
+        .order-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .table-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .order-type {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .type-dine-in {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .type-takeaway {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .type-delivery {
+            background: #10b981;
+            color: white;
+        }
+        
+        .order-items {
+            margin-bottom: 0.75rem;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: #444;
+            border-radius: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .item-quantity {
+            background: #555;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: bold;
+        }
+        
+        .item-notes {
+            color: #fbbf24;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        
+        .order-timer {
+            background: #444;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .timer-urgent {
+            background: #ef4444;
+            animation: pulse 1s infinite;
+        }
+        
+        .timer-warning {
+            background: #f59e0b;
+        }
+        
+        .timer-normal {
+            background: #444;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 0.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-start {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-start:hover {
+            background: #2563eb;
+        }
+        
+        .btn-complete {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-complete:hover {
+            background: #059669;
+        }
+        
+        .btn-urgent {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-urgent:hover {
+            background: #dc2626;
+        }
+        
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            padding: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            border-bottom: 2px solid #444;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-online {
+            background: #10b981;
+        }
+        
+        .status-offline {
+            background: #ef4444;
+        }
+        
+        .notification-toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            border: 2px solid #fbbf24;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            z-index: 50;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+        
+        .sound-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1f2937;
+            border: 2px solid #444;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 40;
+        }
+        
+        .priority-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+        
+        .kitchen-stats {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #1f2937;
+            border: 2px solid #444;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            z-index: 40;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #9ca3af;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #fbbf24;
+        }
+        
+        .order-notes {
+            background: #4a1a1a;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #fbbf24;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 3px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="flex items-center gap-4">
+            <div class="status-indicator">
+                <div id="statusDot" class="status-dot status-online"></div>
+                <span id="statusText">متصل</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <i class="fas fa-utensils text-purple-500"></i>
+                <span class="font-bold">شاشة عرض المطبخ - مطعم روما</span>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div class="text-sm">
+                <i class="fas fa-clock ml-2"></i>
+                <span id="currentTime"></span>
+            </div>
+            <div class="text-sm">
+                <i class="fas fa-calendar ml-2"></i>
+                <span id="currentDate"></span>
+            </div>
+            <button onclick="kitchenDisplay.toggleSound()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded text-sm">
+                <i id="soundIcon" class="fas fa-volume-up ml-1"></i>
+                <span id="soundText">صوت</span>
+            </button>
+            <button onclick="kitchenDisplay.refreshOrders()" class="bg-purple-600 hover:bg-purple-700 px-3 py-1 rounded text-sm">
+                <i class="fas fa-sync ml-1"></i>
+                تحديث
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Kitchen Display -->
+    <div class="kitchen-display" style="margin-top: 60px;">
+        <!-- New Orders Column -->
+        <div class="order-column new-orders scrollbar-thin">
+            <div class="column-header">
+                <h2 class="text-xl font-bold text-red-500">
+                    <i class="fas fa-exclamation-circle ml-2"></i>
+                    طلبات جديدة
+                </h2>
+                <span id="newOrdersCount" class="bg-red-500 text-white px-2 py-1 rounded-full text-sm font-bold">0</span>
+            </div>
+            <div id="newOrdersContainer">
+                <!-- New orders will be populated here -->
+            </div>
+        </div>
+
+        <!-- Preparing Orders Column -->
+        <div class="order-column preparing scrollbar-thin">
+            <div class="column-header">
+                <h2 class="text-xl font-bold text-yellow-500">
+                    <i class="fas fa-fire ml-2"></i>
+                    قيد التحضير
+                </h2>
+                <span id="preparingOrdersCount" class="bg-yellow-500 text-white px-2 py-1 rounded-full text-sm font-bold">0</span>
+            </div>
+            <div id="preparingOrdersContainer">
+                <!-- Preparing orders will be populated here -->
+            </div>
+        </div>
+
+        <!-- Ready Orders Column -->
+        <div class="order-column ready scrollbar-thin">
+            <div class="column-header">
+                <h2 class="text-xl font-bold text-green-500">
+                    <i class="fas fa-check-circle ml-2"></i>
+                    جاهز للتقديم
+                </h2>
+                <span id="readyOrdersCount" class="bg-green-500 text-white px-2 py-1 rounded-full text-sm font-bold">0</span>
+            </div>
+            <div id="readyOrdersContainer">
+                <!-- Ready orders will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Kitchen Stats -->
+    <div class="kitchen-stats">
+        <h3 class="font-bold mb-3 text-purple-400">
+            <i class="fas fa-chart-bar ml-2"></i>
+            إحصائيات المطبخ
+        </h3>
+        <div class="stat-item">
+            <span class="stat-label">إجمالي الطلبات اليوم:</span>
+            <span id="totalOrdersToday" class="stat-value">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">متوسط وقت التحضير:</span>
+            <span id="avgPrepTime" class="stat-value">0 دقيقة</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">الطلبات المستعجلة:</span>
+            <span id="urgentOrders" class="stat-value">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">كفاءة المطبخ:</span>
+            <span id="kitchenEfficiency" class="stat-value">0%</span>
+        </div>
+    </div>
+
+    <!-- Sound Indicator -->
+    <div class="sound-indicator">
+        <i id="soundStatusIcon" class="fas fa-volume-up text-green-500"></i>
+        <span id="soundStatusText">الصوت مفعل</span>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script src="js/kitchen-display.js"></script>
+</body>
+</html>

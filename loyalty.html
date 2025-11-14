@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج الولاء - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <link href="css/mobile.css" rel="stylesheet">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        .loyalty-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .loyalty-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+        
+        .points-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tier-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #92400e;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .reward-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .reward-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .reward-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .stamp-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stamp-slot {
+            width: 60px;
+            height: 60px;
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stamp-slot.filled {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-badge:hover {
+            transform: scale(1.05);
+        }
+        
+        .mobile-app-container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f9fafb;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 428px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 1rem 0;
+            z-index: 50;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: #7c3aed;
+        }
+        
+        .floating-action-btn {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 40;
+        }
+        
+        .floating-action-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .notification-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 12px;
+            height: 12px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-app-container">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-4 sticky top-0 z-40">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-3">
+                    <i class="fas fa-crown text-2xl"></i>
+                    <h1 class="text-xl font-bold">برنامج الولاء</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-3">
+                    <button onclick="loyaltyApp.showNotifications()" class="relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span id="notificationDot" class="notification-dot hidden"></span>
+                    </button>
+                    <button onclick="loyaltyApp.showProfile()">
+                        <i class="fas fa-user-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="pb-20">
+            <!-- Loyalty Card Section -->
+            <section class="p-4">
+                <div class="loyalty-card">
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-sm opacity-90 mb-1">نقاطك الحالية</p>
+                                <div class="points-display" id="currentPoints">0</div>
+                            </div>
+                            <div class="tier-badge">
+                                <i class="fas fa-medal"></i>
+                                <span id="currentTier">برونزي</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>المستوى التالي</span>
+                                <span id="nextTierPoints">500 نقطة</span>
+                            </div>
+                            <div class="w-full bg-white bg-opacity-20 rounded-full h-3">
+                                <div id="tierProgress" class="bg-white h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-sm opacity-90">رقم العضوية</p>
+                                <p class="font-mono" id="memberNumber">ROMA-000000</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm opacity-90">عضو منذ</p>
+                                <p id="memberSince">يناير 2024</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="px-4 mb-6">
+                <div class="grid grid-cols-4 gap-3">
+                    <button onclick="loyaltyApp.showQRCode()" class="bg-white p-3 rounded-lg text-center hover:bg-purple-50 transition">
+                        <i class="fas fa-qrcode text-purple-600 text-xl mb-1"></i>
+                        <p class="text-xs">رمز QR</p>
+                    </button>
+                    <button onclick="loyaltyApp.showPointsHistory()" class="bg-white p-3 rounded-lg text-center hover:bg-purple-50 transition">
+                        <i class="fas fa-history text-purple-600 text-xl mb-1"></i>
+                        <p class="text-xs">السجل</p>
+                    </button>
+                    <button onclick="loyaltyApp.showOffers()" class="bg-white p-3 rounded-lg text-center hover:bg-purple-50 transition">
+                        <i class="fas fa-gift text-purple-600 text-xl mb-1"></i>
+                        <p class="text-xs">العروض</p>
+                    </button>
+                    <button onclick="loyaltyApp.showFriends()" class="bg-white p-3 rounded-lg text-center hover:bg-purple-50 transition">
+                        <i class="fas fa-user-friends text-purple-600 text-xl mb-1"></i>
+                        <p class="text-xs">الأصدقاء</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Stamps Card -->
+            <section class="px-4 mb-6">
+                <div class="stamp-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">بطاقة الختم</h3>
+                        <span class="text-sm text-gray-600">اجمع 10 ختمات واحصل على وجبة مجانية!</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-3">
+                        <div class="stamp-slot filled" data-stamp="1">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="stamp-slot filled" data-stamp="2">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="stamp-slot filled" data-stamp="3">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="stamp-slot" data-stamp="4"></div>
+                        <div class="stamp-slot" data-stamp="5"></div>
+                        <div class="stamp-slot" data-stamp="6"></div>
+                        <div class="stamp-slot" data-stamp="7"></div>
+                        <div class="stamp-slot" data-stamp="8"></div>
+                        <div class="stamp-slot" data-stamp="9"></div>
+                        <div class="stamp-slot" data-stamp="10"></div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <p class="text-sm text-gray-600">لديك <span id="stampsCount" class="font-bold text-purple-600">3</span> ختمات</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rewards Section -->
+            <section class="px-4 mb-6">
+                <h3 class="text-lg font-semibold mb-4">المكافآت المتاحة</h3>
+                <div class="space-y-3" id="rewardsList">
+                    <!-- Rewards will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Achievements Section -->
+            <section class="px-4 mb-6">
+                <h3 class="text-lg font-semibold mb-4">الإنجازات</h3>
+                <div class="grid grid-cols-3 gap-3" id="achievementsList">
+                    <!-- Achievements will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="px-4 mb-6">
+                <h3 class="text-lg font-semibold mb-4">النشاط الأخير</h3>
+                <div class="space-y-3" id="recentActivity">
+                    <!-- Activity will be populated by JavaScript -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="flex justify-around">
+                <button class="nav-item active" onclick="loyaltyApp.showTab('home')">
+                    <i class="fas fa-home text-xl mb-1"></i>
+                    <p class="text-xs">الرئيسية</p>
+                </button>
+                <button class="nav-item" onclick="loyaltyApp.showTab('rewards')">
+                    <i class="fas fa-gift text-xl mb-1"></i>
+                    <p class="text-xs">المكافآت</p>
+                </button>
+                <button class="nav-item" onclick="loyaltyApp.showTab('history')">
+                    <i class="fas fa-history text-xl mb-1"></i>
+                    <p class="text-xs">السجل</p>
+                </button>
+                <button class="nav-item" onclick="loyaltyApp.showTab('profile')">
+                    <i class="fas fa-user text-xl mb-1"></i>
+                    <p class="text-xs">الملف</p>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Floating Action Button -->
+        <button class="floating-action-btn" onclick="loyaltyApp.showQRScanner()">
+            <i class="fas fa-camera text-xl"></i>
+        </button>
+
+        <!-- QR Code Modal -->
+        <div id="qrModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg p-6 max-w-sm w-full">
+                <div class="text-center">
+                    <h3 class="text-xl font-semibold mb-4">رمز العضوية</h3>
+                    <div id="qrCode" class="mb-4">
+                        <!-- QR code will be generated here -->
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">أظهر هذا الرمز في المطعم لكسب النقاط</p>
+                    <button onclick="loyaltyApp.closeQRModal()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Modal -->
+        <div id="notificationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg p-6 max-w-sm w-full max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold">الإشعارات</h3>
+                    <button onclick="loyaltyApp.closeNotificationModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="space-y-3" id="notificationsList">
+                    <!-- Notifications will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/loyalty-app.js"></script>
+</body>
+</html>

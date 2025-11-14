@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة وسائل التواصل الاجتماعي - مطعم ميلانو الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .social-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .social-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .social-header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .social-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .social-content {
+            padding: 2rem;
+        }
+        
+        .social-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .social-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #10b981;
+        }
+        
+        .social-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+        
+        .social-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .social-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .social-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .social-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .social-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .social-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .social-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .social-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .social-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .platforms-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .section-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .section-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .section-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .section-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .platforms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .platform-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .platform-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #10b981;
+        }
+        
+        .platform-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .platform-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .platform-icon.facebook {
+            background: #1877f2;
+        }
+        
+        .platform-icon.twitter {
+            background: #1da1f2;
+        }
+        
+        .platform-icon.instagram {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+        }
+        
+        .platform-icon.youtube {
+            background: #ff0000;
+        }
+        
+        .platform-icon.linkedin {
+            background: #0077b5;
+        }
+        
+        .platform-icon.tiktok {
+            background: #000000;
+        }
+        
+        .platform-info {
+            flex: 1;
+        }
+        
+        .platform-name {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .platform-status {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .platform-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .platform-stat {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .platform-stat-value {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        
+        .platform-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .platform-action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .platform-action-btn.connect {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .platform-action-btn.connect:hover {
+            background: #2563eb;
+        }
+        
+        .platform-action-btn.post {
+            background: #10b981;
+            color: white;
+        }
+        
+        .platform-action-btn.post:hover {
+            background: #059669;
+        }
+        
+        .platform-action-btn.analyze {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .platform-action-btn.analyze:hover {
+            background: #d97706;
+        }
+        
+        .content-calendar-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .calendar-day {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-height: 120px;
+            border: 1px solid #334155;
+        }
+        
+        .calendar-day-header {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .calendar-day-content {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        .calendar-item {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            border-radius: 0.25rem;
+            padding: 0.25rem;
+            margin-bottom: 0.25rem;
+            color: #10b981;
+            font-size: 0.7rem;
+        }
+        
+        .analytics-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .analytics-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .analytics-change.positive {
+            background: #10b981;
+            color: white;
+        }
+        
+        .analytics-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #334155;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            resize: vertical;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert.info {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        @media (max-width: 768px) {
+            .social-header h1 {
+                font-size: 2rem;
+            }
+            
+            .social-content {
+                padding: 1rem;
+            }
+            
+            .social-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .social-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .platforms-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="social-container">
+        <!-- Header -->
+        <header class="social-header">
+            <h1>نظام إدارة وسائل التواصل الاجتماعي</h1>
+            <p>إدارة وتحليل المنصات الاجتماعية ومحتواها</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="social-content">
+            <!-- Social Dashboard -->
+            <div class="social-dashboard">
+                <!-- Connected Platforms -->
+                <div class="social-card">
+                    <div class="social-icon">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <h3 class="social-title">المنصات المتصلة</h3>
+                    <p class="social-description">
+                        إدارة جميع منصات التواصل الاجتماعي
+                    </p>
+                    <div class="social-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">منصة نشطة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">2</div>
+                            <div class="stat-label">بانتظار الاتصال</div>
+                        </div>
+                    </div>
+                    <div class="social-actions">
+                        <button class="social-btn primary" onclick="socialSystem.addPlatform()">
+                            إضافة منصة
+                        </button>
+                        <button class="social-btn secondary" onclick="socialSystem.managePlatforms()">
+                            إدارة المنصات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Content Calendar -->
+                <div class="social-card">
+                    <div class="social-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="social-title">تقويم المحتوى</h3>
+                    <p class="social-description">
+                        جدولة وإدارة المحتوى الاجتماعي
+                    </p>
+                    <div class="social-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">منشور مجدول</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">منشور اليوم</div>
+                        </div>
+                    </div>
+                    <div class="social-actions">
+                        <button class="social-btn primary" onclick="socialSystem.schedulePost()">
+                            جدولة منشور
+                        </button>
+                        <button class="social-btn secondary" onclick="socialSystem.viewCalendar()">
+                            عرض التقويم
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analytics & Insights -->
+                <div class="social-card">
+                    <div class="social-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="social-title">التحليلات والرؤى</h3>
+                    <p class="social-description">
+                        تحليل أداء المحتوى والتفاعل
+                    </p>
+                    <div class="social-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">معدل النمو</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">4.7</div>
+                            <div class="stat-label">متوسط التفاعل</div>
+                        </div>
+                    </div>
+                    <div class="social-actions">
+                        <button class="social-btn primary" onclick="socialSystem.viewAnalytics()">
+                            عرض التحليلات
+                        </button>
+                        <button class="social-btn secondary" onclick="socialSystem.generateReport()">
+                            تقرير أداء
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platforms Section -->
+            <div class="platforms-section">
+                <div class="section-header">
+                    <h2 class="section-title">المنصات الاجتماعية</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="socialSystem.refreshPlatforms()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="socialSystem.addPlatform()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة منصة
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="platforms-grid" id="platformsGrid">
+                    <!-- Platforms will be populated here -->
+                </div>
+            </div>
+
+            <!-- Content Calendar Section -->
+            <div class="content-calendar-section">
+                <div class="section-header">
+                    <h2 class="section-title">تقويم المحتوى</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="socialSystem.refreshCalendar()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="socialSystem.schedulePost()">
+                            <i class="fas fa-plus ml-1"></i>
+                            جدولة منشور
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2 class="section-title">لوحة التحليلات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="socialSystem.refreshAnalytics()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="socialSystem.exportAnalytics()">
+                            <i class="fas fa-download ml-1"></i>
+                            تصدير البيانات
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid" id="analyticsGrid">
+                    <!-- Analytics cards will be populated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Platform Modal -->
+    <div id="platformModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة منصة اجتماعية</h3>
+                <button class="modal-close" onclick="socialSystem.closeModal('platformModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="platformForm">
+                <div class="form-group">
+                    <label class="form-label">المنصة</label>
+                    <select class="form-select" id="platformType" required>
+                        <option value="">اختر المنصة</option>
+                        <option value="facebook">فيسبوك</option>
+                        <option value="twitter">تويتر</option>
+                        <option value="instagram">انستغرام</option>
+                        <option value="youtube">يوتيوب</option>
+                        <option value="linkedin">لينكدإن</option>
+                        <option value="tiktok">تيك توك</option>
+                        <option value="snapchat">سناب شات</option>
+                        <option value="pinterest">بينترست</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">اسم الحساب</label>
+                    <input type="text" class="form-input" id="platformAccountName" placeholder="أدخل اسم الحساب" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">معرف المستخدم/اسم المستخدم</label>
+                    <input type="text" class="form-input" id="platformUsername" placeholder="أدخل معرف المستخدم أو اسم المستخدم" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رابط الحساب</label>
+                    <input type="url" class="form-input" id="platformUrl" placeholder="أدخل رابط الحساب الكامل" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">مفتاح API (اختياري)</label>
+                    <input type="text" class="form-input" id="platformApiKey" placeholder="أدخل مفتاح API للوصول البرمجي">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رمز الوصول (اختياري)</label>
+                    <input type="text" class="form-input" id="platformAccessToken" placeholder="أدخل رمز الوصول">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات إضافية</label>
+                    <textarea class="form-textarea" id="platformNotes" rows="3" placeholder="أي ملاحظات إضافية عن المنصة..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="socialSystem.closeModal('platformModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        إضافة المنصة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Schedule Post Modal -->
+    <div id="postModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">جدولة منشور جديد</h3>
+                <button class="modal-close" onclick="socialSystem.closeModal('postModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="postForm">
+                <div class="form-group">
+                    <label class="form-label">المنصة</label>
+                    <select class="form-select" id="postPlatform" required>
+                        <option value="">اختر المنصة</option>
+                        <!-- Options will be populated dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع المحتوى</label>
+                    <select class="form-select" id="postType" required>
+                        <option value="">اختر نوع المحتوى</option>
+                        <option value="text">نص فقط</option>
+                        <option value="image">صورة</option>
+                        <option value="video">فيديو</option>
+                        <option value="link">رابط</option>
+                        <option value="story">قصة</option>
+                        <option value="reel">ريلز</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">عنوان المنشور</label>
+                    <input type="text" class="form-input" id="postTitle" placeholder="أدخل عنوان المنشور">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">محتوى المنشور</label>
+                    <textarea class="form-textarea" id="postContent" rows="4" placeholder="أدخل محتوى المنشور..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">وسائط (رابط الصورة أو الفيديو)</label>
+                    <input type="url" class="form-input" id="postMedia" placeholder="أدخل رابط الصورة أو الفيديو">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الهاشتاجات</label>
+                    <input type="text" class="form-input" id="postHashtags" placeholder="أدخل الهاشتاجات مفصولة بفاصلة">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ النشر</label>
+                    <input type="datetime-local" class="form-input" id="postScheduleDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الحالة</label>
+                    <select class="form-select" id="postStatus" required>
+                        <option value="scheduled">مجدول</option>
+                        <option value="draft">مسودة</option>
+                        <option value="published">منشور</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="socialSystem.closeModal('postModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        جدولة المنشور
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/social-media-management.js"></script>
+</body>
+</html>

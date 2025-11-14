@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploy Milan Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 py-8">
+    <div class="max-w-4xl mx-auto px-4">
+        <div class="bg-white rounded-lg shadow-lg p-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">
+                <i class="fas fa-rocket text-blue-600 ml-2"></i>
+                نشر لوحة تحكم مطعم ميلانو
+            </h1>
+            
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">
+                    <i class="fas fa-star text-yellow-500 ml-2"></i>
+                    الخيارات المتاحة للنشر المجاني
+                </h2>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- GitHub Pages -->
+                    <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                        <div class="flex items-center mb-3">
+                            <i class="fab fa-github text-3xl text-gray-800 ml-3"></i>
+                            <h3 class="text-lg font-semibold">GitHub Pages</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">مجاني تماماً مع GitHub، سهل الإعداد</p>
+                        <ul class="text-sm text-gray-500 space-y-1 mb-4">
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> مجاني 100%</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> HTTPS مجاني</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> سهل جداً</li>
+                        </ul>
+                        <button onclick="deployGitHub()" class="w-full bg-gray-800 text-white py-2 px-4 rounded hover:bg-gray-700 transition">
+                            ابدأ مع GitHub Pages
+                        </button>
+                    </div>
+
+                    <!-- Vercel -->
+                    <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-bolt text-3xl text-black ml-3"></i>
+                            <h3 class="text-lg font-semibold">Vercel</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">احترافي وسريع مع نشر تلقائي</p>
+                        <ul class="text-sm text-gray-500 space-y-1 mb-4">
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> أداء عالي</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> نشر تلقائي</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> مجاني للمشاريع الشخصية</li>
+                        </ul>
+                        <button onclick="deployVercel()" class="w-full bg-black text-white py-2 px-4 rounded hover:bg-gray-800 transition">
+                            ابدأ مع Vercel
+                        </button>
+                    </div>
+
+                    <!-- Netlify -->
+                    <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-globe text-3xl text-cyan-600 ml-3"></i>
+                            <h3 class="text-lg font-semibold">Netlify</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">مميزات إضافية ونموذج Forms</p>
+                        <ul class="text-sm text-gray-500 space-y-1 mb-4">
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> Forms مجانية</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> SSL مجاني</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> CDN عالمي</li>
+                        </ul>
+                        <button onclick="deployNetlify()" class="w-full bg-cyan-600 text-white py-2 px-4 rounded hover:bg-cyan-700 transition">
+                            ابدأ مع Netlify
+                        </button>
+                    </div>
+
+                    <!-- Firebase -->
+                    <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-fire text-3xl text-orange-500 ml-3"></i>
+                            <h3 class="text-lg font-semibold">Firebase Hosting</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">من Google، سريع وموثوق</p>
+                        <ul class="text-sm text-gray-500 space-y-1 mb-4">
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> من Google</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> CDN عالمي</li>
+                            <li><i class="fas fa-check text-green-500 ml-1"></i> مجاني سخي</li>
+                        </ul>
+                        <button onclick="deployFirebase()" class="w-full bg-orange-500 text-white py-2 px-4 rounded hover:bg-orange-600 transition">
+                            ابدأ مع Firebase
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Steps -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">
+                    <i class="fas fa-list-ol text-blue-600 ml-2"></i>
+                    الخطوات السريعة (GitHub Pages)
+                </h2>
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <ol class="space-y-3 text-gray-700">
+                        <li class="flex">
+                            <span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm ml-3 flex-shrink-0">1</span>
+                            <span>أنشئ حساب مجاني على <a href="https://github.com" target="_blank" class="text-blue-600 underline">GitHub.com</a></span>
+                        </li>
+                        <li class="flex">
+                            <span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm ml-3 flex-shrink-0">2</span>
+                            <span>أنشئ مستودع جديد (New Repository)</span>
+                        </li>
+                        <li class="flex">
+                            <span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm ml-3 flex-shrink-0">3</span>
+                            <span>ارفع ملفات المشروع (Upload files)</span>
+                        </li>
+                        <li class="flex">
+                            <span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm ml-3 flex-shrink-0">4</span>
+                            <span>اذهب إلى Settings > Pages</span>
+                        </li>
+                        <li class="flex">
+                            <span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm ml-3 flex-shrink-0">5</span>
+                            <span>اختر Source: Deploy from a branch</span>
+                        </li>
+                        <li class="flex">
+                            <span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm ml-3 flex-shrink-0">6</span>
+                            <span>اختر main branch واضغط Save</span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Important Notes -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">
+                    <i class="fas fa-exclamation-triangle text-yellow-500 ml-2"></i>
+                    ملاحظات هامة
+                </h2>
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                    <ul class="space-y-2 text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-info-circle text-yellow-600 ml-2 mt-1"></i>
+                            <span>البيانات حالياً محفوظة في المتصفح فقط (LocalStorage)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-info-circle text-yellow-600 ml-2 mt-1"></i>
+                            <span>عند النشر، ستحتاج لقاعدة بيانات لحفظ البيانات بشكل دائم</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-info-circle text-yellow-600 ml-2 mt-1"></i>
+                            <span>يمكنك استخدام Firebase أو Supabase مجاناً للبيانات</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-info-circle text-yellow-600 ml-2 mt-1"></i>
+                            <span>الاستضافة المجانية مناسبة للعرض والتجربة</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Commands -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">
+                    <i class="fas fa-terminal text-green-600 ml-2"></i>
+                    أوامر Git (للمطورين)
+                </h2>
+                <div class="bg-gray-900 text-gray-100 rounded-lg p-6 font-mono text-sm">
+                    <div class="mb-2">
+                        <span class="text-gray-400"># تهيئة المستودع</span>
+                    </div>
+                    <div class="mb-4">git init</div>
+                    
+                    <div class="mb-2">
+                        <span class="text-gray-400"># إضافة الملفات</span>
+                    </div>
+                    <div class="mb-4">git add .</div>
+                    
+                    <div class="mb-2">
+                        <span class="text-gray-400"># عمل commit</span>
+                    </div>
+                    <div class="mb-4">git commit -m "Initial commit"</div>
+                    
+                    <div class="mb-2">
+                        <span class="text-gray-400"># ربط المستودع البعيد</span>
+                    </div>
+                    <div class="mb-4">git remote add origin https://github.com/username/milan-admin.git</div>
+                    
+                    <div class="mb-2">
+                        <span class="text-gray-400"># رفع الملفات</span>
+                    </div>
+                    <div>git push -u origin main</div>
+                </div>
+            </div>
+
+            <!-- Recommendation -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <i class="fas fa-thumbs-up text-4xl text-blue-600 mb-3"></i>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">توصيتي</h3>
+                <p class="text-gray-600 mb-4">
+                    للبدء السريع: استخدم <strong>GitHub Pages</strong><br>
+                    للاحترافية: استخدم <strong>Vercel</strong>
+                </p>
+                <button onclick="window.open('login.html', '_blank')" class="bg-blue-600 text-white py-2 px-6 rounded hover:bg-blue-700 transition">
+                    <i class="fas fa-eye ml-2"></i>
+                    معاينة لوحة التحكم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function deployGitHub() {
+            window.open('https://pages.github.com', '_blank');
+        }
+
+        function deployVercel() {
+            window.open('https://vercel.com', '_blank');
+        }
+
+        function deployNetlify() {
+            window.open('https://netlify.com', '_blank');
+        }
+
+        function deployFirebase() {
+            window.open('https://firebase.google.com/docs/hosting', '_blank');
+        }
+    </script>
+</body>
+</html>

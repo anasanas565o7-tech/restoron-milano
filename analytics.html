@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحليلات - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <link href="css/mobile.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+        .analytics-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .analytics-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+            margin: 0.25rem 0;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #f3f4f6;
+            transform: translateX(-4px);
+        }
+        
+        .sidebar-item.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .date-range-selector {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .date-range-selector:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .export-button {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .export-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .heatmap-cell {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-chart-line text-2xl"></i>
+                    <h1 class="text-2xl font-bold">لوحة التحليلات</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <select id="dateRange" class="date-range-selector text-gray-700">
+                        <option value="today">اليوم</option>
+                        <option value="week">هذا الأسبوع</option>
+                        <option value="month" selected>هذا الشهر</option>
+                        <option value="quarter">هذا الربع</option>
+                        <option value="year">هذه السنة</option>
+                        <option value="custom">مخصص</option>
+                    </select>
+                    <button onclick="analyticsManager.exportData()" class="export-button text-white px-4 py-2 rounded-lg flex items-center">
+                        <i class="fas fa-download ml-2"></i>
+                        تصدير البيانات
+                    </button>
+                    <button onclick="analyticsManager.refreshData()" class="bg-white text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-50 transition flex items-center">
+                        <i class="fas fa-sync-alt ml-2"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white h-screen shadow-lg sticky top-0">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4">التحليلات</h3>
+                <nav class="space-y-2">
+                    <a href="#" onclick="analyticsManager.showSection('overview')" class="sidebar-item active flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-tachometer-alt ml-3"></i>
+                        نظرة عامة
+                    </a>
+                    <a href="#" onclick="analyticsManager.showSection('sales')" class="sidebar-item flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-shopping-cart ml-3"></i>
+                        المبيعات
+                    </a>
+                    <a href="#" onclick="analyticsManager.showSection('customers')" class="sidebar-item flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-users ml-3"></i>
+                        العملاء
+                    </a>
+                    <a href="#" onclick="analyticsManager.showSection('menu')" class="sidebar-item flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-utensils ml-3"></i>
+                        القائمة
+                    </a>
+                    <a href="#" onclick="analyticsManager.showSection('marketing')" class="sidebar-item flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-bullhorn ml-3"></i>
+                        التسويق
+                    </a>
+                    <a href="#" onclick="analyticsManager.showSection('performance')" class="sidebar-item flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-tachometer-alt ml-3"></i>
+                        الأداء
+                    </a>
+                    <a href="#" onclick="analyticsManager.showSection('reports')" class="sidebar-item flex items-center p-3 text-gray-700 hover:text-purple-700">
+                        <i class="fas fa-file-alt ml-3"></i>
+                        التقارير
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+                <div class="bg-white rounded-lg p-8 text-center">
+                    <div class="loading-spinner mx-auto mb-4"></div>
+                    <p class="text-gray-700">جاري تحميل البيانات...</p>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overviewSection" class="analytics-section">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="metric-card">
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-sr-sign text-3xl opacity-80"></i>
+                                <span class="text-sm bg-white bg-opacity-20 px-2 py-1 rounded">+12.5%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold" id="totalRevenue">0 ر.س</h3>
+                            <p class="text-sm opacity-90">إجمالي الإيرادات</p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-shopping-bag text-3xl opacity-80"></i>
+                                <span class="text-sm bg-white bg-opacity-20 px-2 py-1 rounded">+8.3%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold" id="totalOrders">0</h3>
+                            <p class="text-sm opacity-90">إجمالي الطلبات</p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-user-plus text-3xl opacity-80"></i>
+                                <span class="text-sm bg-white bg-opacity-20 px-2 py-1 rounded">+15.7%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold" id="newCustomers">0</h3>
+                            <p class="text-sm opacity-90">عملاء جدد</p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-2">
+                                <i class="fas fa-percentage text-3xl opacity-80"></i>
+                                <span class="text-sm bg-white bg-opacity-20 px-2 py-1 rounded">+2.1%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold" id="conversionRate">0%</h3>
+                            <p class="text-sm opacity-90">معدل التحويل</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Revenue Chart -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-chart-line text-purple-600 ml-2"></i>
+                            الإيرادات مع الوقت
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Orders Chart -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-shopping-cart text-purple-600 ml-2"></i>
+                            الطلبات اليومية
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="ordersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Category Distribution -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-chart-pie text-purple-600 ml-2"></i>
+                            توزيع الفئات
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Payment Methods -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-credit-card text-purple-600 ml-2"></i>
+                            طرق الدفع
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Customer Growth -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-user-chart text-purple-600 ml-2"></i>
+                            نمو العملاء
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="customerGrowthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sales Section -->
+            <section id="salesSection" class="analytics-section hidden">
+                <div class="analytics-card p-6 mb-6">
+                    <h3 class="text-xl font-semibold mb-6">تحليل المبيعات التفصيلي</h3>
+                    
+                    <!-- Sales Metrics -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="text-center">
+                            <h4 class="text-gray-600 mb-2">متوسط قيمة الطلب</h4>
+                            <p class="text-3xl font-bold text-purple-600" id="avgOrderValue">0 ر.س</p>
+                        </div>
+                        <div class="text-center">
+                            <h4 class="text-gray-600 mb-2">أكثر المنتجات مبيعاً</h4>
+                            <p class="text-xl font-bold text-purple-600" id="topProduct">--</p>
+                        </div>
+                        <div class="text-center">
+                            <h4 class="text-gray-600 mb-2">أكثر الأوقات نشاطاً</h4>
+                            <p class="text-xl font-bold text-purple-600" id="peakTime">--</p>
+                        </div>
+                    </div>
+
+                    <!-- Sales Trend Chart -->
+                    <div class="chart-container" style="height: 400px;">
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Selling Items -->
+                <div class="analytics-card p-6">
+                    <h3 class="text-lg font-semibold mb-4">أكثر المنتجات مبيعاً</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="pb-3">المنتج</th>
+                                    <th class="pb-3">الكمية</th>
+                                    <th class="pb-3">الإيرادات</th>
+                                    <th class="pb-3">النسبة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topSellingItems">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="customersSection" class="analytics-section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Customer Demographics -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">البيانات الديموغرافية</h3>
+                        <div class="chart-container">
+                            <canvas id="demographicsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Customer Retention -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">احتفاظ العملاء</h3>
+                        <div class="chart-container">
+                            <canvas id="retentionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Segments -->
+                <div class="analytics-card p-6">
+                    <h3 class="text-lg font-semibold mb-4">شرائح العملاء</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="customerSegments">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu Section -->
+            <section id="menuSection" class="analytics-section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Menu Performance -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">أداء القائمة</h3>
+                        <div class="chart-container">
+                            <canvas id="menuPerformanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Category Performance -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">أداء الفئات</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Items Analysis -->
+                <div class="analytics-card p-6">
+                    <h3 class="text-lg font-semibold mb-4">تحليل عناصر القائمة</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="pb-3">اسم المنتج</th>
+                                    <th class="pb-3">الفئة</th>
+                                    <th class="pb-3">الطلبات</th>
+                                    <th class="pb-3">الإيرادات</th>
+                                    <th class="pb-3">التقييم</th>
+                                    <th class="pb-3">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menuItemsAnalysis">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Marketing Section -->
+            <section id="marketingSection" class="analytics-section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <!-- Campaign Performance -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">أداء الحملات</h3>
+                        <div class="chart-container">
+                            <canvas id="campaignChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Social Media Metrics -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">مؤشرات التواصل الاجتماعي</h3>
+                        <div class="space-y-4" id="socialMediaMetrics">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- ROI Analysis -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">تحليل العائد على الاستثمار</h3>
+                        <div class="chart-container">
+                            <canvas id="roiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section id="performanceSection" class="analytics-section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Website Performance -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">أداء الموقع</h3>
+                        <div class="space-y-4" id="websiteMetrics">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- App Performance -->
+                    <div class="analytics-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">أداء التطبيق</h3>
+                        <div class="space-y-4" id="appMetrics">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Behavior -->
+                <div class="analytics-card p-6">
+                    <h3 class="text-lg font-semibold mb-4">سلوك المستخدمين</h3>
+                    <div class="chart-container" style="height: 400px;">
+                        <canvas id="userBehaviorChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reportsSection" class="analytics-section hidden">
+                <div class="analytics-card p-6">
+                    <h3 class="text-xl font-semibold mb-6">التقارير المتاحة</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="reportsList">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 مطعم روما الإيطالي. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script src="translations.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/analytics-manager.js"></script>
+</body>
+</html>

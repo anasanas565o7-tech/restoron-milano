@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الامتياز التجاري - مطعم ميلانو الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .franchise-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .franchise-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .franchise-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .franchise-header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .franchise-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .franchise-content {
+            padding: 2rem;
+        }
+        
+        .franchise-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .franchise-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .franchise-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #10b981;
+        }
+        
+        .franchise-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+        
+        .franchise-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .franchise-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .franchise-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .franchise-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .franchise-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .franchise-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .franchise-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .franchise-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .franchise-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .franchise-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .franchise-locations-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .section-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .section-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .section-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .section-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .location-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .location-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #10b981;
+        }
+        
+        .location-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .location-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .location-info {
+            flex: 1;
+        }
+        
+        .location-name {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .location-address {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .location-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .location-stat {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .location-stat-value {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        
+        .location-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .location-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .location-status.pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        
+        .location-status.suspended {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .location-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .location-action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .location-action-btn.view {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .location-action-btn.view:hover {
+            background: #2563eb;
+        }
+        
+        .location-action-btn.edit {
+            background: #10b981;
+            color: white;
+        }
+        
+        .location-action-btn.edit:hover {
+            background: #059669;
+        }
+        
+        .location-action-btn.report {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .location-action-btn.report:hover {
+            background: #d97706;
+        }
+        
+        .franchise-agreements-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .agreements-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .agreements-table th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            text-align: right;
+            color: white;
+            font-weight: bold;
+            border-bottom: 2px solid #334155;
+        }
+        
+        .agreements-table td {
+            padding: 1rem;
+            color: #94a3b8;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .agreements-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .agreement-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .agreement-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .agreement-status.expiring {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        
+        .agreement-status.expired {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .analytics-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .analytics-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .analytics-change.positive {
+            background: #10b981;
+            color: white;
+        }
+        
+        .analytics-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #334155;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            resize: vertical;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert.info {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        @media (max-width: 768px) {
+            .franchise-header h1 {
+                font-size: 2rem;
+            }
+            
+            .franchise-content {
+                padding: 1rem;
+            }
+            
+            .franchise-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .franchise-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .locations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="franchise-container">
+        <!-- Header -->
+        <header class="franchise-header">
+            <h1>نظام إدارة الامتياز التجاري</h1>
+            <p>إدارة الفروع والاتفاقيات الامتيازية</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="franchise-content">
+            <!-- Franchise Dashboard -->
+            <div class="franchise-dashboard">
+                <!-- Franchise Locations -->
+                <div class="franchise-card">
+                    <div class="franchise-icon">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <h3 class="franchise-title">الفروع الامتيازية</h3>
+                    <p class="franchise-description">
+                        إدارة ومراقبة جميع الفروع الامتيازية
+                    </p>
+                    <div class="franchise-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">فرع نشط</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">قيد الإنشاء</div>
+                        </div>
+                    </div>
+                    <div class="franchise-actions">
+                        <button class="franchise-btn primary" onclick="franchiseSystem.addLocation()">
+                            إضافة فرع
+                        </button>
+                        <button class="franchise-btn secondary" onclick="franchiseSystem.viewAllLocations()">
+                            جميع الفروع
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Franchise Agreements -->
+                <div class="franchise-card">
+                    <div class="franchise-icon">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h3 class="franchise-title">الاتفاقيات الامتيازية</h3>
+                    <p class="franchise-description">
+                        إدارة العقود والاتفاقيات مع الشركاء
+                    </p>
+                    <div class="franchise-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">18</div>
+                            <div class="stat-label">اتفاقية نشطة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">2</div>
+                            <div class="stat-label">تنتهي قريباً</div>
+                        </div>
+                    </div>
+                    <div class="franchise-actions">
+                        <button class="franchise-btn primary" onclick="franchiseSystem.createAgreement()">
+                            اتفاقية جديدة
+                        </button>
+                        <button class="franchise-btn secondary" onclick="franchiseSystem.manageAgreements()">
+                            إدارة الاتفاقيات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Franchise Performance -->
+                <div class="franchise-card">
+                    <div class="franchise-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="franchise-title">أداء الامتياز</h3>
+                    <p class="franchise-description">
+                        تحليل أداء الفروع الامتيازية
+                    </p>
+                    <div class="franchise-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">92%</div>
+                            <div class="stat-label">معدل النمو</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">4.8</div>
+                            <div class="stat-label">متوسط التقييم</div>
+                        </div>
+                    </div>
+                    <div class="franchise-actions">
+                        <button class="franchise-btn primary" onclick="franchiseSystem.viewPerformance()">
+                            عرض الأداء
+                        </button>
+                        <button class="franchise-btn secondary" onclick="franchiseSystem.generateReport()">
+                            تقرير أداء
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Franchise Locations Section -->
+            <div class="franchise-locations-section">
+                <div class="section-header">
+                    <h2 class="section-title">الفروع الامتيازية</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="franchiseSystem.refreshLocations()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="franchiseSystem.addLocation()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة فرع
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="locations-grid" id="locationsGrid">
+                    <!-- Locations will be populated here -->
+                </div>
+            </div>
+
+            <!-- Franchise Agreements Section -->
+            <div class="franchise-agreements-section">
+                <div class="section-header">
+                    <h2 class="section-title">الاتفاقيات الامتيازية</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="franchiseSystem.refreshAgreements()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="franchiseSystem.createAgreement()">
+                            <i class="fas fa-plus ml-1"></i>
+                            اتفاقية جديدة
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="agreements-table" id="agreementsTable">
+                        <thead>
+                            <tr>
+                                <th>رقم الاتفاقية</th>
+                                <th>الشريك</th>
+                                <th>الفرع</th>
+                                <th>تاريخ البدء</th>
+                                <th>تاريخ الانتهاء</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Agreements will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2 class="section-title">لوحة التحليلات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="franchiseSystem.refreshAnalytics()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="franchiseSystem.exportAnalytics()">
+                            <i class="fas fa-download ml-1"></i>
+                            تصدير البيانات
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid" id="analyticsGrid">
+                    <!-- Analytics cards will be populated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Location Modal -->
+    <div id="locationModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة فرع امتيازي جديد</h3>
+                <button class="modal-close" onclick="franchiseSystem.closeModal('locationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="locationForm">
+                <div class="form-group">
+                    <label class="form-label">اسم الفرع</label>
+                    <input type="text" class="form-input" id="locationName" placeholder="أدخل اسم الفرع" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">العنوان</label>
+                    <input type="text" class="form-input" id="locationAddress" placeholder="أدخل العنوان الكامل" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المدينة</label>
+                    <input type="text" class="form-input" id="locationCity" placeholder="أدخل المدينة" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-input" id="locationPhone" placeholder="أدخل رقم الهاتف" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" id="locationEmail" placeholder="أدخل البريد الإلكتروني">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المدير المسؤول</label>
+                    <input type="text" class="form-input" id="locationManager" placeholder="أدخل اسم المدير المسؤول" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المساحة (متر مربع)</label>
+                    <input type="number" class="form-input" id="locationArea" placeholder="أدخل مساحة الفرع" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">عدد الموظفين</label>
+                    <input type="number" class="form-input" id="locationEmployees" placeholder="أدخل عدد الموظفين" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ الافتتاح المتوقع</label>
+                    <input type="date" class="form-input" id="locationOpeningDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات إضافية</label>
+                    <textarea class="form-textarea" id="locationNotes" rows="3" placeholder="أي ملاحظات إضافية عن الفرع..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="franchiseSystem.closeModal('locationModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        إضافة الفرع
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Agreement Modal -->
+    <div id="agreementModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إنشاء اتفاقية امتيازية جديدة</h3>
+                <button class="modal-close" onclick="franchiseSystem.closeModal('agreementModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="agreementForm">
+                <div class="form-group">
+                    <label class="form-label">رقم الاتفاقية</label>
+                    <input type="text" class="form-input" id="agreementNumber" placeholder="أدخل رقم الاتفاقية" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الشريك</label>
+                    <input type="text" class="form-input" id="agreementPartner" placeholder="أدخل اسم الشريك" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الفرع</label>
+                    <select class="form-select" id="agreementLocation" required>
+                        <option value="">اختر الفرع</option>
+                        <!-- Options will be populated dynamically -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع الاتفاقية</label>
+                    <select class="form-select" id="agreementType" required>
+                        <option value="">اختر نوع الاتفاقية</option>
+                        <option value="standard">اتفاقية قياسية</option>
+                        <option value="premium">اتفاقية متميزة</option>
+                        <option value="regional">اتفاقية إقليمية</option>
+                        <option value="master">اتفاقية رئيسية</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ البدء</label>
+                    <input type="date" class="form-input" id="agreementStartDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ الانتهاء</label>
+                    <input type="date" class="form-input" id="agreementEndDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رسوم الامتياز (ريال)</label>
+                    <input type="number" class="form-input" id="agreementFee" placeholder="أدخل رسوم الامتياز" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نسبة الإيرادات (%)</label>
+                    <input type="number" class="form-input" id="agreementRevenueShare" min="0" max="100" placeholder="أدخل نسبة الإيرادات" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الحد الأدنى للإيرادات الشهرية</label>
+                    <input type="number" class="form-input" id="agreementMinRevenue" placeholder="أدخل الحد الأدنى للإيرادات">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">شروط إضافية</label>
+                    <textarea class="form-textarea" id="agreementTerms" rows="4" placeholder="أدخل الشروط الإضافية..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="franchiseSystem.closeModal('agreementModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        إنشاء الاتفاقية
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/franchise-management-system.js"></script>
+</body>
+</html>

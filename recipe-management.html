@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الوصفات والتكاليف - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .recipe-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .recipe-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+        }
+        
+        .recipe-header {
+            padding: 1rem;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+        }
+        
+        .recipe-content {
+            padding: 1rem;
+        }
+        
+        .cost-breakdown {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .cost-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .ingredient-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nutrition-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+        
+        .nutrition-badge.calories {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .nutrition-badge.protein {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        
+        .nutrition-badge.carbs {
+            background: #dcfce7;
+            color: #059669;
+        }
+        
+        .nutrition-badge.fat {
+            background: #fce7f3;
+            color: #ec4899;
+        }
+        
+        .profit-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .profit-indicator.high {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .profit-indicator.medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .profit-indicator.low {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .stats-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .ingredient-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .danger-btn {
+            background: #ef4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .danger-btn:hover {
+            background: #dc2626;
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-right: 3rem;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+        
+        .cost-chart {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .allergen-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 0.25rem;
+        }
+        
+        .allergen-badge.warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .allergen-badge.danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .prep-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+        }
+        
+        .step-number {
+            background: #7c3aed;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-6">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">إدارة الوصفات والتكاليف</h1>
+                        <p class="text-purple-200">تحليل التكاليف وإدارة الوصفات</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="recipeManagement.showAddRecipeModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        وصفة جديدة
+                    </button>
+                    <button onclick="recipeManagement.showCostAnalysis()" class="secondary-btn">
+                        <i class="fas fa-chart-pie ml-2"></i>
+                        تحليل التكاليف
+                    </button>
+                    <button onclick="recipeManagement.exportRecipes()" class="secondary-btn">
+                        <i class="fas fa-download ml-2"></i>
+                        تصدير
+                    </button>
+                    <button onclick="recipeManagement.refreshData()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sync ml-2"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="stats-card">
+                <i class="fas fa-book text-3xl text-purple-600 mb-2"></i>
+                <div class="stats-value" id="totalRecipes">0</div>
+                <div class="stats-label">إجمالي الوصفات</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-dollar-sign text-3xl text-green-600 mb-2"></i>
+                <div class="stats-value" id="avgCost">0</div>
+                <div class="stats-label">متوسط التكلفة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-percentage text-3xl text-blue-600 mb-2"></i>
+                <div class="stats-value" id="avgProfit">0%</div>
+                <div class="stats-label">متوسط الربح</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-fire text-3xl text-orange-600 mb-2"></i>
+                <div class="stats-value" id="avgCalories">0</div>
+                <div class="stats-label">متوسط السعرات</div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="bg-white rounded-lg p-4 mb-6 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2">
+                    <button class="filter-chip active" onclick="recipeManagement.filterRecipes('all')">الكل</button>
+                    <button class="filter-chip" onclick="recipeManagement.filterRecipes('appetizers')">مقبلات</button>
+                    <button class="filter-chip" onclick="recipeManagement.filterRecipes('mains')">أطباق رئيسية</button>
+                    <button class="filter-chip" onclick="recipeManagement.filterRecipes('desserts')">حلويات</button>
+                    <button class="filter-chip" onclick="recipeManagement.filterRecipes('drinks')">مشروبات</button>
+                </div>
+                <div class="flex gap-2">
+                    <div class="search-box">
+                        <input type="text" placeholder="البحث عن وصفة..." class="form-input pr-10" onkeyup="recipeManagement.searchRecipes(this.value)">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                    <select class="form-select" onchange="recipeManagement.sortRecipes(this.value)">
+                        <option value="name">حسب الاسم</option>
+                        <option value="cost">حسب التكلفة</option>
+                        <option value="profit">حسب الربح</option>
+                        <option value="popularity">حسب الشعبية</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipes Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div id="recipesGrid" class="contents">
+                <!-- Recipe cards will be populated here -->
+            </div>
+        </div>
+
+        <!-- Cost Analysis Section -->
+        <div class="bg-white rounded-lg p-6 shadow-lg mb-6">
+            <h2 class="text-xl font-bold mb-4">
+                <i class="fas fa-chart-pie text-purple-600 ml-2"></i>
+                تحليل التكاليف
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="cost-chart">
+                    <h3 class="font-bold mb-4">توزيع التكاليف حسب الفئة</h3>
+                    <canvas id="costByCategoryChart" width="400" height="300"></canvas>
+                </div>
+                <div class="cost-chart">
+                    <h3 class="font-bold mb-4">أكثر الوصفات ربحية</h3>
+                    <canvas id="profitChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingredients Management -->
+        <div class="bg-white rounded-lg p-6 shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">
+                    <i class="fas fa-carrot text-purple-600 ml-2"></i>
+                    إدارة المكونات
+                </h2>
+                <button onclick="recipeManagement.showAddIngredientModal()" class="action-btn text-sm">
+                    <i class="fas fa-plus ml-1"></i>
+                    إضافة مكون
+                </button>
+            </div>
+            
+            <div id="ingredientsList" class="space-y-2">
+                <!-- Ingredients will be populated here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Recipe Modal -->
+    <div id="addRecipeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إضافة وصفة جديدة</h3>
+                <button onclick="recipeManagement.closeModal('addRecipeModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="flex border-b mb-4">
+                <button class="tab-button active" onclick="recipeManagement.switchTab('basic')">المعلومات الأساسية</button>
+                <button class="tab-button" onclick="recipeManagement.switchTab('ingredients')">المكونات</button>
+                <button class="tab-button" onclick="recipeManagement.switchTab('preparation')">التحضير</button>
+                <button class="tab-button" onclick="recipeManagement.switchTab('nutrition')">القيم الغذائية</button>
+            </div>
+            
+            <form id="addRecipeForm">
+                <!-- Basic Info Tab -->
+                <div id="basicTab" class="tab-content active">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label">اسم الوصفة</label>
+                            <input type="text" name="name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الفئة</label>
+                            <select name="category" class="form-select" required>
+                                <option value="appetizers">مقبلات</option>
+                                <option value="mains">أطباق رئيسية</option>
+                                <option value="desserts">حلويات</option>
+                                <option value="drinks">مشروبات</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="form-group">
+                            <label class="form-label">سعر البيع</label>
+                            <input type="number" name="sellingPrice" class="form-input" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">وقت التحضير (دقيقة)</label>
+                            <input type="number" name="prepTime" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">عدد الحصص</label>
+                            <input type="number" name="servings" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea name="description" class="form-textarea" rows="3" required></textarea>
+                    </div>
+                </div>
+                
+                <!-- Ingredients Tab -->
+                <div id="ingredientsTab" class="tab-content">
+                    <div class="mb-4">
+                        <button type="button" onclick="recipeManagement.addIngredientRow()" class="secondary-btn text-sm">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة مكون
+                        </button>
+                    </div>
+                    
+                    <div id="ingredientsList" class="space-y-2">
+                        <!-- Ingredient rows will be added here -->
+                    </div>
+                </div>
+                
+                <!-- Preparation Tab -->
+                <div id="preparationTab" class="tab-content">
+                    <div class="form-group">
+                        <label class="form-label">خطوات التحضير</label>
+                        <div id="prepSteps" class="space-y-2">
+                            <!-- Preparation steps will be added here -->
+                        </div>
+                        <button type="button" onclick="recipeManagement.addPrepStep()" class="secondary-btn text-sm mt-2">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة خطوة
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Nutrition Tab -->
+                <div id="nutritionTab" class="tab-content">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label">السعرات الحرارية</label>
+                            <input type="number" name="calories" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">البروتين (جرام)</label>
+                            <input type="number" name="protein" class="form-input" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الكربوهيدرات (جرام)</label>
+                            <input type="number" name="carbs" class="form-input" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الدهون (جرام)</label>
+                            <input type="number" name="fat" class="form-input" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">مسببات الحساسية</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" name="allergens" value="gluten" class="ml-2">
+                                قمح
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="allergens" value="dairy" class="ml-2">
+                                ألبان
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="allergens" value="nuts" class="ml-2">
+                                مكسرات
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="allergens" value="seafood" class="ml-2">
+                                مأكولات بحرية
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="allergens" value="eggs" class="ml-2">
+                                بيض
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button type="submit" class="flex-1 action-btn">
+                        حفظ الوصفة
+                    </button>
+                    <button type="button" onclick="recipeManagement.closeModal('addRecipeModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recipe Details Modal -->
+    <div id="recipeDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تفاصيل الوصفة</h3>
+                <button onclick="recipeManagement.closeModal('recipeDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="recipeDetailsContent">
+                <!-- Recipe details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cost Analysis Modal -->
+    <div id="costAnalysisModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تحليل التكاليف المفصل</h3>
+                <button onclick="recipeManagement.closeModal('costAnalysisModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="costAnalysisContent">
+                <!-- Cost analysis will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Ingredient Modal -->
+    <div id="addIngredientModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إضافة مكون جديد</h3>
+                <button onclick="recipeManagement.closeModal('addIngredientModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="addIngredientForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">اسم المكون</label>
+                        <input type="text" name="name" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الفئة</label>
+                        <select name="category" class="form-select" required>
+                            <option value="vegetables">خضروات</option>
+                            <option value="meat">لحوم</option>
+                            <option value="dairy">ألبان</option>
+                            <option value="grains">حبوب</option>
+                            <option value="spices">بهارات</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">الوحدة</label>
+                        <select name="unit" class="form-select" required>
+                            <option value="kg">كيلوجرام</option>
+                            <option value="g">جرام</option>
+                            <option value="l">لتر</option>
+                            <option value="ml">مليلتر</option>
+                            <option value="piece">قطعة</option>
+                            <option value="package">عبوة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">السعر للوحدة</label>
+                        <input type="number" name="price" class="form-input" step="0.01" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المورد</label>
+                    <input type="text" name="supplier" class="form-input">
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 action-btn">
+                        إضافة المكون
+                    </button>
+                    <button type="button" onclick="recipeManagement.closeModal('addIngredientModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/recipe-management.js"></script>
+</body>
+</html>

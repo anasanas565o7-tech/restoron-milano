@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="site.about.title">من نحن - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-red-800 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <h1 class="text-2xl font-bold">مطعم روما الإيطالي</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="hover:text-red-200 transition" data-translate="nav.home">الرئيسية</a>
+                    <a href="menu.html" class="hover:text-red-200 transition" data-translate="nav.menu">القائمة</a>
+                    <a href="about.html" class="hover:text-red-200 transition font-bold" data-translate="nav.about">من نحن</a>
+                    <a href="opinions.html" class="hover:text-red-200 transition" data-translate="nav.opinions">الآراء</a>
+                    <a href="contact.html" class="hover:text-red-200 transition" data-translate="nav.contact">اتصل بنا</a>
+                    <button id="adminBtn" class="bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                        <i class="fas fa-user-shield ml-2"></i><span data-translate="nav.admin">Admin</span>
+                    </button>
+                    
+                    <!-- Language Switcher -->
+                    <div class="language-switcher relative">
+                        <button class="flex items-center space-x-reverse space-x-2 bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                            <span class="current-lang">🇸🇦 العربية</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        <div class="language-dropdown absolute top-full right-0 mt-2 bg-white rounded-lg shadow-lg min-w-max hidden z-50">
+                            <!-- Dropdown content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-red-800 to-red-600 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold mb-4" data-translate="about.title">قصتنا</h1>
+            <p class="text-xl" data-translate="about.subtitle">رحلتنا في عالم الطعام الإيطالي الأصيل</p>
+        </div>
+    </section>
+
+    <!-- Our Story Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl font-bold mb-6 text-red-800" data-translate="about.story.title">بداية الرحلة</h2>
+                    <p class="text-lg text-gray-700 mb-4" data-translate="about.story.description1">
+                        مطعم روما الإيطالي يقدم لكم تجربة طعام إيطالية أصيلة منذ عام 2010. نحن نؤمن بأهمية استخدام المكونات الطازجة والوصفات التقليدية الإيطالية.
+                    </p>
+                    <p class="text-lg text-gray-700 mb-6" data-translate="about.story.description2">
+                        طهاخنا المتخصصون يجلبون لكم أفضل ما في المطبخ الإيطالي من مختلف مناطق إيطاليا، مع التركيز على الجودة والنكهات الأصيلة.
+                    </p>
+                    <div class="flex items-center space-x-reverse space-x-4">
+                        <div class="bg-red-100 p-4 rounded-lg">
+                            <i class="fas fa-award text-3xl text-red-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">جائزة التميز</h3>
+                            <p class="text-gray-600">أفضل مطعم إيطالي في الرياض 2023</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-lg overflow-hidden shadow-xl">
+                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Italian Restaurant" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-red-800" data-translate="about.stats.title">إنجازاتنا بالأرقام</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-5xl font-bold text-red-600 mb-2">13+</div>
+                    <div class="text-gray-600 font-medium" data-translate="about.stats.experience">سنة خبرة</div>
+                </div>
+                <div>
+                    <div class="text-5xl font-bold text-red-600 mb-2">50+</div>
+                    <div class="text-gray-600 font-medium" data-translate="about.stats.dishes">طبق مميز</div>
+                </div>
+                <div>
+                    <div class="text-5xl font-bold text-red-600 mb-2">1000+</div>
+                    <div class="text-gray-600 font-medium" data-translate="about.stats.customers">عميل سعيد</div>
+                </div>
+                <div>
+                    <div class="text-5xl font-bold text-red-600 mb-2">24/7</div>
+                    <div class="text-gray-600 font-medium">خدمة توصيل</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Values Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-red-800" data-translate="about.values.title">قيمنا</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="bg-red-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-leaf text-4xl text-red-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4" data-translate="about.values.fresh.title">مكونات طازجة</h3>
+                    <p class="text-gray-600" data-translate="about.values.fresh.description">
+                        نحن نلتزم باستخدام أحدث المكونات المحلية والمستوردة مباشرة من إيطاليا
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-red-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-hands-helping text-4xl text-red-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4" data-translate="about.values.tradition.title">تقاليد أصيلة</h3>
+                    <p class="text-gray-600" data-translate="about.values.tradition.description">
+                        نحافظ على الوصفات الإيطالية التقليدية التي تم تناقلها عبر الأجيال
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-red-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-heart text-4xl text-red-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4" data-translate="about.values.passion.title">شغف بالطبخ</h3>
+                    <p class="text-gray-600" data-translate="about.values.passion.description">
+                        كل طبق يُعد بحب وشغف من قبل طهاخنا المحترفين
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chef Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-red-800" data-translate="about.chef.title">طاهينا الرئيسي</h2>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="rounded-lg overflow-hidden shadow-xl">
+                    <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Italian Chef" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h3 class="text-3xl font-bold mb-4">ماركو أنطونيو</h3>
+                    <p class="text-xl text-red-600 mb-4">طاهٍ رئيسي ومؤسس</p>
+                    <p class="text-lg text-gray-700 mb-6" data-translate="about.chef.bio">
+                        مع أكثر من 20 عاماً من الخبرة في المطبخ الإيطالي، جلب ماركو معه الوصفات العائلية من منطقة توسكانى. درس في أفضل مداس الطبخ في ميلانو وعمل في مطاعم نجوم ميشلان قبل أن يفتح مطعم روما في الرياض.
+                    </p>
+                    <div class="flex space-x-reverse space-x-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-medal text-yellow-500 text-xl ml-2"></i>
+                            <span>خريج معهد الطبخ الملكي</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-certificate text-blue-500 text-xl ml-2"></i>
+                            <span>شهادة الطاهي المحترف</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-20 bg-red-800 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-6" data-translate="about.cta.title">انضم إلى عائلتنا</h2>
+            <p class="text-xl mb-8" data-translate="about.cta.subtitle">نحن نبحث دائماً عن مواهب جديدة للانضمام إلى فريقنا</p>
+            <a href="contact.html" class="bg-white text-red-800 px-8 py-4 rounded-full text-lg hover:bg-red-100 transition transform hover:scale-105">
+                <i class="fas fa-envelope ml-2"></i><span data-translate="about.cta.contact">تواصل معنا</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-reverse space-x-2 mb-4">
+                        <i class="fas fa-utensils text-xl"></i>
+                        <span class="text-xl font-bold">مطعم روما الإيطالي</span>
+                    </div>
+                    <p class="text-gray-400">تجربة طعام إيطالية أصيلة في قلب الرياض</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-white transition">الرئيسية</a></li>
+                        <li><a href="menu.html" class="text-gray-400 hover:text-white transition">القائمة</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition">من نحن</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-white transition">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">معلومات التواصل</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt ml-2"></i>شارع الملك فهد، الرياض</li>
+                        <li><i class="fas fa-phone ml-2"></i>+966 50 123 4567</li>
+                        <li><i class="fas fa-envelope ml-2"></i>info@romarestaurant.sa</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">تابعنا</h4>
+                    <div class="flex space-x-reverse space-x-4">
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p data-translate="footer.copyright">© 2024 جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Admin Login Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold mb-6 text-red-800" data-translate="admin.loginTitle">تسجيل دخول المشرف</h3>
+            <form id="adminLoginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" data-translate="admin.username">اسم المستخدم</label>
+                    <input type="text" id="adminUsername" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2" data-translate="admin.password">كلمة المرور</label>
+                    <input type="password" id="adminPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" required>
+                </div>
+                <div class="flex space-x-reverse space-x-4">
+                    <button type="submit" class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition" data-translate="admin.login">
+                        دخول
+                    </button>
+                    <button type="button" id="closeAdminModal" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition" data-translate="admin.cancel">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="about.js"></script>
+</body>
+</html>

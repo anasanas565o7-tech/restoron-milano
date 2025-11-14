@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم ميلانو - نسخة الهاتف</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .mobile-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .mobile-header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mobile-header h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .mobile-header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        .mobile-nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            gap: 0.5rem;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .nav-tab i {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .mobile-content {
+            padding: 1rem;
+            padding-bottom: 4rem;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .mobile-card {
+            background: #1e293b;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border-color: #dc2626;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .card-subtitle {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        .card-content {
+            color: #e2e8f0;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #dc2626;
+            margin-bottom: 0.125rem;
+        }
+        
+        .stat-label {
+            font-size: 0.625rem;
+            color: #94a3b8;
+        }
+        
+        .mobile-btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .mobile-btn.primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .mobile-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .mobile-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid #334155;
+        }
+        
+        .mobile-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #dc2626;
+        }
+        
+        .mobile-list {
+            list-style: none;
+        }
+        
+        .mobile-list-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-list-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #dc2626;
+        }
+        
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        
+        .list-item-title {
+            font-weight: bold;
+            color: white;
+            font-size: 0.875rem;
+        }
+        
+        .list-item-status {
+            padding: 0.125rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.625rem;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-pending {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .status-inactive {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .list-item-content {
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+        
+        .mobile-footer {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            padding: 0.75rem;
+            z-index: 1000;
+        }
+        
+        .footer-nav {
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .footer-btn {
+            flex: 1;
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .footer-btn.active {
+            color: #dc2626;
+        }
+        
+        .footer-btn i {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .mobile-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #334155;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: bold;
+            color: white;
+            font-size: 0.875rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #334155;
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #334155;
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #334155;
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+            resize: vertical;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #dc2626;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3000;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            font-size: 0.875rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .notification.success {
+            background: #10b981;
+        }
+        
+        .notification.error {
+            background: #ef4444;
+        }
+        
+        .notification.warning {
+            background: #f59e0b;
+        }
+        
+        .notification.info {
+            background: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="mobile-header">
+            <h1>مطعم ميلانو الإيطالي</h1>
+            <p>تطبيق الهاتف المحمول</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="mobile-nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="mobileApp.switchTab('dashboard')">
+                    <i class="fas fa-home"></i>
+                    الرئيسية
+                </button>
+                <button class="nav-tab" onclick="mobileApp.switchTab('orders')">
+                    <i class="fas fa-shopping-cart"></i>
+                    الطلبات
+                </button>
+                <button class="nav-tab" onclick="mobileApp.switchTab('menu')">
+                    <i class="fas fa-utensils"></i>
+                    القائمة
+                </button>
+                <button class="nav-tab" onclick="mobileApp.switchTab('profile')">
+                    <i class="fas fa-user"></i>
+                    الملف
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="mobile-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">نظرة سريعة</h3>
+                            <p class="card-subtitle">أداء اليوم</p>
+                        </div>
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">245</div>
+                            <div class="stat-label">طلب اليوم</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">12,450</div>
+                            <div class="stat-label">إيرادات (درهم)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">4.8</div>
+                            <div class="stat-label">متوسط التقييم</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">رضا العملاء</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">الأطباق الأكثر طلباً</h3>
+                            <p class="card-subtitle">اليوم</p>
+                        </div>
+                    </div>
+                    <ul class="mobile-list">
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">بيتزا ميلانو</span>
+                                <span class="list-item-status status-active">45 طلب</span>
+                            </div>
+                            <div class="list-item-content">بيتزا إيطالية أصيلة مع جبنة الموزاريلا</div>
+                        </li>
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">باستا كاربونارا</span>
+                                <span class="list-item-status status-active">38 طلب</span>
+                            </div>
+                            <div class="list-item-content">باستا مع صلصة الكريمة والبيكون</div>
+                        </li>
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">لازانيا بولونيز</span>
+                                <span class="list-item-status status-active">32 طلب</span>
+                            </div>
+                            <div class="list-item-content">لازانيا مع صلصة اللحم المفروم</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="mobile-btn primary" onclick="mobileApp.quickOrder()">
+                    <i class="fas fa-bolt ml-2"></i>
+                    طلب سريع
+                </button>
+                <button class="mobile-btn secondary" onclick="mobileApp.viewAnalytics()">
+                    <i class="fas fa-chart-bar ml-2"></i>
+                    عرض التحليلات
+                </button>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="content-section">
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">الطلبات الحالية</h3>
+                            <p class="card-subtitle">5 طلبات قيد التنفيذ</p>
+                        </div>
+                    </div>
+                    <ul class="mobile-list">
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">#1234</span>
+                                <span class="list-item-status status-pending">قيد التحضير</span>
+                            </div>
+                            <div class="list-item-content">بيتزا + مشروب - 15 دقيقة</div>
+                        </li>
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">#1235</span>
+                                <span class="list-item-status status-pending">قيد التوصيل</span>
+                            </div>
+                            <div class="list-item-content">باستا + سلطة - 10 دقائق</div>
+                        </li>
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">#1236</span>
+                                <span class="list-item-status status-active">جاهز</span>
+                            </div>
+                            <div class="list-item-content">لازانيا عائلية - استلام</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">سجل الطلبات</h3>
+                            <p class="card-subtitle">آخر 24 ساعة</p>
+                        </div>
+                    </div>
+                    <ul class="mobile-list">
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">#1230</span>
+                                <span class="list-item-status status-active">مكتمل</span>
+                            </div>
+                            <div class="list-item-content">بيتزا عائلية - 85 درهم</div>
+                        </li>
+                        <li class="mobile-list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">#1231</span>
+                                <span class="list-item-status status-active">مكتمل</span>
+                            </div>
+                            <div class="list-item-content">باستا + مشروبات - 65 درهم</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="mobile-btn primary" onclick="mobileApp.newOrder()">
+                    <i class="fas fa-plus ml-2"></i>
+                    طلب جديد
+                </button>
+                <button class="mobile-btn secondary" onclick="mobileApp.viewAllOrders()">
+                    <i class="fas fa-list ml-2"></i>
+                    عرض كل الطلبات
+                </button>
+            </section>
+
+            <!-- Menu Section -->
+            <section id="menu" class="content-section">
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-pizza-slice"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">البيتزا</h3>
+                            <p class="card-subtitle">8 أنواع</p>
+                        </div>
+                    </div>
+                    <ul class="mobile-list">
+                        <li class="mobile-list-item" onclick="mobileApp.addToCart('بيتزا ميلانو', 65)">
+                            <div class="list-item-header">
+                                <span class="list-item-title">بيتزا ميلانو</span>
+                                <span class="list-item-status status-active">65 درهم</span>
+                            </div>
+                            <div class="list-item-content">صلصة الطماطم، جبنة الموزاريلا، زيتون</div>
+                        </li>
+                        <li class="mobile-list-item" onclick="mobileApp.addToCart('بيتزا ببروني', 75)">
+                            <div class="list-item-header">
+                                <span class="list-item-title">بيتزا ببروني</span>
+                                <span class="list-item-status status-active">75 درهم</span>
+                            </div>
+                            <div class="list-item-content">صلصة الطماطم، جبنة، ببروني، فلفل</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-bowl-food"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">الباستا</h3>
+                            <p class="card-subtitle">6 أنواع</p>
+                        </div>
+                    </div>
+                    <ul class="mobile-list">
+                        <li class="mobile-list-item" onclick="mobileApp.addToCart('باستا كاربونارا', 55)">
+                            <div class="list-item-header">
+                                <span class="list-item-title">باستا كاربونارا</span>
+                                <span class="list-item-status status-active">55 درهم</span>
+                            </div>
+                            <div class="list-item-content">صلصة الكريمة، البيكون، جبنة البارميزان</div>
+                        </li>
+                        <li class="mobile-list-item" onclick="mobileApp.addToCart('باستا بولونيز', 60)">
+                            <div class="list-item-header">
+                                <span class="list-item-title">باستا بولونيز</span>
+                                <span class="list-item-status status-active">60 درهم</span>
+                            </div>
+                            <div class="list-item-content">صلصة اللحم المفروم، الطماطم، الأعشاب</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="mobile-btn primary" onclick="mobileApp.viewCart()">
+                    <i class="fas fa-shopping-cart ml-2"></i>
+                    عرض السلة (0)
+                </button>
+                <button class="mobile-btn secondary" onclick="mobileApp.viewFullMenu()">
+                    <i class="fas fa-list ml-2"></i>
+                    القائمة الكاملة
+                </button>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="content-section">
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">معلومات الملف</h3>
+                            <p class="card-subtitle">إدارة حسابك</p>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <p><strong>الاسم:</strong> أحمد محمد</p>
+                        <p><strong>البريد:</strong> ahmed@email.com</p>
+                        <p><strong>الهاتف:</strong> +212 6 12 34 56 78</p>
+                        <p><strong>النقاط:</strong> 450 نقطة</p>
+                        <p><strong>العضوية:</strong> VIP</p>
+                    </div>
+                </div>
+
+                <div class="mobile-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">الإعدادات</h3>
+                            <p class="card-subtitle">تخصيص التطبيق</p>
+                        </div>
+                    </div>
+                    <ul class="mobile-list">
+                        <li class="mobile-list-item" onclick="mobileApp.editProfile()">
+                            <div class="list-item-header">
+                                <span class="list-item-title">تعديل الملف الشخصي</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </div>
+                        </li>
+                        <li class="mobile-list-item" onclick="mobileApp.notificationSettings()">
+                            <div class="list-item-header">
+                                <span class="list-item-title">إعدادات الإشعارات</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </div>
+                        </li>
+                        <li class="mobile-list-item" onclick="mobileApp.paymentMethods()">
+                            <div class="list-item-header">
+                                <span class="list-item-title">طرق الدفع</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </div>
+                        </li>
+                        <li class="mobile-list-item" onclick="mobileApp.orderHistory()">
+                            <div class="list-item-header">
+                                <span class="list-item-title">سجل الطلبات</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="mobile-btn secondary" onclick="mobileApp.logout()">
+                    <i class="fas fa-sign-out-alt ml-2"></i>
+                    تسجيل الخروج
+                </button>
+            </section>
+        </main>
+
+        <!-- Footer Navigation -->
+        <footer class="mobile-footer">
+            <div class="footer-nav">
+                <button class="footer-btn active" onclick="mobileApp.switchTab('dashboard')">
+                    <i class="fas fa-home"></i>
+                    الرئيسية
+                </button>
+                <button class="footer-btn" onclick="mobileApp.switchTab('orders')">
+                    <i class="fas fa-shopping-cart"></i>
+                    الطلبات
+                </button>
+                <button class="footer-btn" onclick="mobileApp.switchTab('menu')">
+                    <i class="fas fa-utensils"></i>
+                    القائمة
+                </button>
+                <button class="footer-btn" onclick="mobileApp.switchTab('profile')">
+                    <i class="fas fa-user"></i>
+                    الملف
+                </button>
+            </div>
+        </footer>
+
+        <!-- Add to Cart Modal -->
+        <div id="cartModal" class="mobile-modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">إضافة إلى السلة</h3>
+                    <button class="modal-close" onclick="mobileApp.closeModal('cartModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المنتج</label>
+                    <input type="text" class="form-input" id="cartProductName" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الكمية</label>
+                    <input type="number" class="form-input" id="cartQuantity" value="1" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea class="form-textarea" id="cartNotes" rows="3" placeholder="أي ملاحظات خاصة..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="mobileApp.closeModal('cartModal')">
+                        إلغاء
+                    </button>
+                    <button type="button" class="form-btn primary" onclick="mobileApp.confirmAddToCart()">
+                        إضافة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="js/integration-manager.js"></script>
+    <script src="js/mobile-app.js"></script>
+</body>
+</html>

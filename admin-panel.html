@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - مطعم ميلانو</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #0f172a;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem;
+            background: #1e293b;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 1rem 0;
+        }
+        
+        .nav-item {
+            margin: 0.25rem 0;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-right: 3px solid transparent;
+        }
+        
+        .nav-link:hover {
+            background: #1e293b;
+            color: white;
+            border-right-color: #dc2626;
+        }
+        
+        .nav-link.active {
+            background: #1e293b;
+            color: white;
+            border-right-color: #dc2626;
+        }
+        
+        .nav-link i {
+            margin-left: 0.75rem;
+            width: 1.25rem;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            margin-bottom: 2rem;
+        }
+        
+        .content-header h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .content-header p {
+            color: #94a3b8;
+        }
+        
+        .content-page {
+            display: none;
+        }
+        
+        .content-page.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            background: #dc2626;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        .stat-change {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .stat-change.positive {
+            color: #10b981;
+        }
+        
+        .stat-change.negative {
+            color: #ef4444;
+        }
+        
+        .content-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn-primary {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal.hidden {
+            display: none !important;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .notification-success {
+            background: #10b981;
+        }
+        
+        .notification-error {
+            background: #ef4444;
+        }
+        
+        .notification-warning {
+            background: #f59e0b;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                z-index: 999;
+                height: 100vh;
+            }
+            
+            .sidebar.open {
+                left: 0;
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 998;
+            background: #1f2937;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+        
+        /* Mobile Menu Overlay */
+        .mobile-menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 997;
+        }
+        
+        .mobile-menu-overlay.active {
+            display: block;
+        }
+        
+        /* Enhanced Mobile Styles */
+        @media (max-width: 480px) {
+            .content-header {
+                padding: 1rem 0;
+            }
+            
+            .content-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            
+            .btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+                max-height: 90vh;
+            }
+            
+            .table-container {
+                font-size: 0.8rem;
+            }
+            
+            .px-6 {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+            
+            .py-3 {
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+        }
+        
+        /* Touch-friendly buttons */
+        @media (hover: none) and (pointer: coarse) {
+            .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .nav-link {
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+            }
+            
+            .modal-close {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+        
+        /* Tablet styles */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-right: 200px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            .sidebar,
+            .mobile-menu-toggle,
+            .mobile-menu-overlay,
+            .btn,
+            .modal,
+            .content-header {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            .content-section {
+                break-inside: avoid;
+            }
+            
+            table {
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            .sidebar {
+                border: 2px solid #000;
+            }
+            
+            .btn {
+                border: 2px solid #000;
+            }
+            
+            .form-input {
+                border: 2px solid #000;
+            }
+        }
+        
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" onclick="adminPanel.toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- Mobile Menu Overlay -->
+        <div class="mobile-menu-overlay" onclick="adminPanel.closeMobileMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-utensils text-2xl"></i>
+                <h2>لوحة التحكم - مطعم ميلانو</h2>
+            </div>
+            
+            <!-- User Info -->
+            <div class="user-info p-4 border-b border-gray-700">
+                <div class="flex items-center space-x-reverse space-x-2">
+                    <i class="fas fa-user-circle text-2xl"></i>
+                    <div>
+                        <div class="text-sm font-semibold">مدير النظام</div>
+                        <div class="text-xs text-gray-400">admin</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" onclick="adminPanel.switchPage('dashboard')">
+                            <i class="fas fa-tachometer-alt"></i>
+                            لوحة التحكم
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('menu')">
+                            <i class="fas fa-utensils"></i>
+                            إدارة القائمة
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('orders')">
+                            <i class="fas fa-shopping-cart"></i>
+                            إدارة الطلبات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('customers')">
+                            <i class="fas fa-user-friends"></i>
+                            إدارة العملاء
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('employees')">
+                            <i class="fas fa-users"></i>
+                            إدارة الموظفين
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('inventory')">
+                            <i class="fas fa-boxes"></i>
+                            إدارة المخزون
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('reports')">
+                            <i class="fas fa-chart-bar"></i>
+                            التقارير
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="adminPanel.switchPage('settings')">
+                            <i class="fas fa-cog"></i>
+                            الإعدادات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="login.html" class="nav-link text-blue-400 hover:text-blue-300">
+                            <i class="fas fa-sign-in-alt"></i>
+                            صفحة الدخول
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a href="#" class="nav-link text-red-400 hover:text-red-300" onclick="window.auth.logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            تسجيل الخروج
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="content-page active">
+                <div class="content-header">
+                    <h1>لوحة التحكم</h1>
+                    <p>مرحباً بك في لوحة تحكم مطعم ميلانو</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">245</div>
+                        <div class="stat-label">الطلبات اليوم</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12% من أمس</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">12,450</div>
+                        <div class="stat-label">إجمالي المبيعات (درهم)</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8% من أمس</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">1,234</div>
+                        <div class="stat-label">العملاء النشطون</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>5% من الشهر الماضي</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">89</div>
+                        <div class="stat-label">الأصناف المتاحة</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>3 أصناف جديدة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <h2 class="text-xl font-bold mb-4">الطلبات الأخيرة</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-right pb-3">رقم الطلب</th>
+                                    <th class="text-right pb-3">العميل</th>
+                                    <th class="text-right pb-3">المبلغ</th>
+                                    <th class="text-right pb-3">الحالة</th>
+                                    <th class="text-right pb-3">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="py-3">#1234</td>
+                                    <td class="py-3">أحمد محمد</td>
+                                    <td class="py-3">125 درهم</td>
+                                    <td class="py-3"><span class="text-green-600">مكتمل</span></td>
+                                    <td class="py-3">
+                                        <button class="btn btn-secondary btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="py-3">#1235</td>
+                                    <td class="py-3">فاطمة علي</td>
+                                    <td class="py-3">85 درهم</td>
+                                    <td class="py-3"><span class="text-yellow-600">قيد التنفيذ</span></td>
+                                    <td class="py-3">
+                                        <button class="btn btn-secondary btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Page -->
+            <div id="orders" class="content-page">
+                <div class="content-header">
+                    <h1>إدارة الطلبات</h1>
+                    <p>مراقبة وتحديث حالة الطلبات</p>
+                    <div class="flex space-x-reverse space-x-2">
+                        <button class="btn btn-primary" onclick="adminPanel.openModal('addOrderModal')">
+                            <i class="fas fa-plus ml-2"></i>
+                            طلب جديد
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.openKitchenDisplay()">
+                            <i class="fas fa-utensils ml-2"></i>
+                            شاشة المطبخ
+                        </button>
+                        <button class="btn btn-info" onclick="adminPanel.generateOrderReport()">
+                            <i class="fas fa-file-export ml-2"></i>
+                            تقرير الطلبات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Order Stats -->
+                <div class="stats-grid mb-6">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-blue-500">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalOrdersToday">0</div>
+                        <div class="stat-label">طلبات اليوم</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-yellow-500">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="pendingOrders">0</div>
+                        <div class="stat-label">في الانتظار</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-green-500">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="completedOrders">0</div>
+                        <div class="stat-label">مكتملة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-purple-500">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="revenueToday">0</div>
+                        <div class="stat-label">إيرادات اليوم</div>
+                    </div>
+                </div>
+
+                <!-- Order Filters -->
+                <div class="content-section">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">الطلبات الحالية</h2>
+                        <div class="flex space-x-reverse space-x-2">
+                            <input type="text" placeholder="البحث عن طلب..." class="px-3 py-2 border rounded-lg" id="orderSearch" onkeyup="adminPanel.filterOrders()">
+                            <select class="px-3 py-2 border rounded-lg" id="statusFilter" onchange="adminPanel.filterOrders()">
+                                <option value="">جميع الحالات</option>
+                                <option value="pending">في الانتظار</option>
+                                <option value="preparing">قيد التحضير</option>
+                                <option value="ready">جاهز</option>
+                                <option value="delivering">قيد التوصيل</option>
+                                <option value="completed">مكتمل</option>
+                                <option value="cancelled">ملغي</option>
+                            </select>
+                            <select class="px-3 py-2 border rounded-lg" id="typeFilter" onchange="adminPanel.filterOrders()">
+                                <option value="">جميع الأنواع</option>
+                                <option value="dinein">في المطعم</option>
+                                <option value="takeaway">توصيل</option>
+                                <option value="delivery">استلام</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Order Tabs -->
+                    <div class="border-b border-gray-200 mb-4">
+                        <nav class="-mb-px flex space-x-reverse space-x-8">
+                            <button class="tab-button active" onclick="adminPanel.switchOrderTab('all')">
+                                <i class="fas fa-list ml-2"></i>
+                                جميع الطلبات
+                                <span class="badge badge-primary" id="allOrdersCount">0</span>
+                            </button>
+                            <button class="tab-button" onclick="adminPanel.switchOrderTab('pending')">
+                                <i class="fas fa-clock ml-2"></i>
+                                في الانتظار
+                                <span class="badge badge-warning" id="pendingOrdersCount">0</span>
+                            </button>
+                            <button class="tab-button" onclick="adminPanel.switchOrderTab('preparing')">
+                                <i class="fas fa-fire ml-2"></i>
+                                قيد التحضير
+                                <span class="badge badge-info" id="preparingOrdersCount">0</span>
+                            </button>
+                            <button class="tab-button" onclick="adminPanel.switchOrderTab('ready')">
+                                <i class="fas fa-check ml-2"></i>
+                                جاهز
+                                <span class="badge badge-success" id="readyOrdersCount">0</span>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Orders List -->
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">رقم الطلب</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">العميل</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الأصناف</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجمالي</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">النوع</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الوقت</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">التوقيت</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="ordersTableBody">
+                                    <!-- Orders will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kitchen Display Section -->
+                <div class="content-section mt-6" id="kitchenDisplaySection" style="display: none;">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">شاشة المطبخ</h2>
+                        <div class="flex space-x-reverse space-x-2">
+                            <button class="btn btn-secondary" onclick="adminPanel.refreshKitchenDisplay()">
+                                <i class="fas fa-sync ml-2"></i>
+                                تحديث
+                            </button>
+                            <button class="btn btn-info" onclick="adminPanel.toggleFullscreen()">
+                                <i class="fas fa-expand ml-2"></i>
+                                ملء الشاشة
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="kitchenOrders">
+                        <!-- Kitchen orders will be displayed here -->
+                    </div>
+                </div>
+
+                <!-- Order Analytics -->
+                <div class="content-section mt-6">
+                    <h2 class="text-xl font-bold mb-4">تحليل الطلبات</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">متوسط وقت التجهيز</h3>
+                            <div class="text-2xl font-bold text-blue-600" id="avgPrepTime">0 دقيقة</div>
+                            <div class="text-sm text-gray-500">آخر 7 أيام</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">أكثر الأصناف طلباً</h3>
+                            <div class="space-y-2" id="topItems">
+                                <!-- Top items will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">توزيع الطلبات</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>في المطعم:</span>
+                                    <span class="font-bold" id="dineInPercentage">0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>توصيل:</span>
+                                    <span class="font-bold" id="deliveryPercentage">0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>استلام:</span>
+                                    <span class="font-bold" id="takeawayPercentage">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">ساعات الذروة</h3>
+                            <div class="space-y-2" id="peakHours">
+                                <!-- Peak hours will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Page -->
+            <div id="menu" class="content-page">
+                <div class="content-header">
+                    <h1>إدارة القائمة</h1>
+                    <p>إضافة وتعديل أصناف الطعام والشراب</p>
+                    <button class="btn btn-primary" onclick="adminPanel.openModal('addItemModal')">
+                        <i class="fas fa-plus ml-2"></i>
+                        إضافة صنف جديد
+                    </button>
+                </div>
+
+                <div class="content-section">
+                    <h2 class="text-xl font-bold mb-4">الأصناف المتاحة</h2>
+                    <div id="menuItems" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Menu items will be dynamically loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Page -->
+            <div id="orders" class="content-page">
+                <div class="content-header">
+                    <h1>إدارة الطلبات</h1>
+                    <p>مراقبة وتحديث حالة الطلبات</p>
+                </div>
+
+                <div class="content-section">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-right pb-3">رقم الطلب</th>
+                                    <th class="text-right pb-3">العميل</th>
+                                    <th class="text-right pb-3">التاريخ</th>
+                                    <th class="text-right pb-3">المبلغ</th>
+                                    <th class="text-right pb-3">الحالة</th>
+                                    <th class="text-right pb-3">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="py-3">#1234</td>
+                                    <td class="py-3">أحمد محمد</td>
+                                    <td class="py-3">2024-01-15</td>
+                                    <td class="py-3">125 درهم</td>
+                                    <td class="py-3"><span class="text-green-600">مكتمل</span></td>
+                                    <td class="py-3">
+                                        <button class="btn btn-secondary btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports" class="content-page">
+                <div class="content-header">
+                    <h1>التقارير</h1>
+                    <p>عرض وتحليل التقارير المالية والتشغيلية</p>
+                    <div class="flex space-x-reverse space-x-2">
+                        <button class="btn btn-primary" onclick="adminPanel.generateCustomReport()">
+                            <i class="fas fa-plus ml-2"></i>
+                            تقرير مخصص
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.exportAllReports()">
+                            <i class="fas fa-download ml-2"></i>
+                            تصدير الكل
+                        </button>
+                        <button class="btn btn-info" onclick="adminPanel.scheduleReports()">
+                            <i class="fas fa-clock ml-2"></i>
+                            جدولة التقارير
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Period Selector -->
+                <div class="content-section">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">فترة التقرير</h2>
+                        <div class="flex space-x-reverse space-x-2">
+                            <select class="px-3 py-2 border rounded-lg" id="reportPeriod" onchange="adminPanel.updateReportPeriod()">
+                                <option value="today">اليوم</option>
+                                <option value="week">هذا الأسبوع</option>
+                                <option value="month">هذا الشهر</option>
+                                <option value="quarter">هذا الربع</option>
+                                <option value="year">هذه السنة</option>
+                                <option value="custom">مخصص</option>
+                            </select>
+                            <input type="date" class="px-3 py-2 border rounded-lg" id="reportStartDate">
+                            <input type="date" class="px-3 py-2 border rounded-lg" id="reportEndDate">
+                            <button class="btn btn-primary" onclick="adminPanel.refreshReports()">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Reports -->
+                <div class="content-section">
+                    <h2 class="text-xl font-bold mb-4">التقارير المالية</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">إجمالي الإيرادات</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>اليوم:</span>
+                                    <span class="font-bold text-green-600" id="revenueToday">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>الأسبوع:</span>
+                                    <span class="font-bold text-green-600" id="revenueWeek">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>الشهر:</span>
+                                    <span class="font-bold text-green-600" id="revenueMonth">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>السنة:</span>
+                                    <span class="font-bold text-green-600" id="revenueYear">0 درهم</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <canvas id="revenueChart" width="100" height="50"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">تكاليف التشغيل</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>المواد الخام:</span>
+                                    <span class="font-bold text-red-600" id="rawMaterialCost">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>الرواتب:</span>
+                                    <span class="font-bold text-red-600" id="salaryCost">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>الإيجار:</span>
+                                    <span class="font-bold text-red-600" id="rentCost">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>مصاريف أخرى:</span>
+                                    <span class="font-bold text-red-600" id="otherCost">0 درهم</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <canvas id="costChart" width="100" height="50"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">الأرباح</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>صافي الربح:</span>
+                                    <span class="font-bold text-blue-600" id="netProfit">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>هامش الربح:</span>
+                                    <span class="font-bold text-blue-600" id="profitMargin">0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>الربح/طلب:</span>
+                                    <span class="font-bold text-blue-600" id="profitPerOrder">0 درهم</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <canvas id="profitChart" width="100" height="50"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">النمو</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>نمو الإيرادات:</span>
+                                    <span class="font-bold text-green-600" id="revenueGrowth">+0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>نمو العملاء:</span>
+                                    <span class="font-bold text-green-600" id="customerGrowth">+0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>نمو الطلبات:</span>
+                                    <span class="font-bold text-green-600" id="orderGrowth">+0%</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <canvas id="growthChart" width="100" height="50"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operational Reports -->
+                <div class="content-section">
+                    <h2 class="text-xl font-bold mb-4">التقارير التشغيلية</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">تحليل الطلبات</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>إجمالي الطلبات:</span>
+                                    <span class="font-bold" id="totalOrders">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>متوسط قيمة الطلب:</span>
+                                    <span class="font-bold" id="avgOrderValue">0 درهم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>أكثر الأصناف مبيعاً:</span>
+                                    <span class="font-bold" id="topSellingItem">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>أقل الأصناف مبيعاً:</span>
+                                    <span class="font-bold" id="leastSellingItem">-</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <canvas id="ordersChart" width="200" height="100"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">تحليل العملاء</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>عملاء جدد:</span>
+                                    <span class="font-bold" id="newCustomers">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>عملاء عائدون:</span>
+                                    <span class="font-bold" id="returningCustomers">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>معدل الإحتفاظ:</span>
+                                    <span class="font-bold" id="retentionRate">0%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>متوسط الطلبات/عميل:</span>
+                                    <span class="font-bold" id="avgOrdersPerCustomer">0</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <canvas id="customersChart" width="200" height="100"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Reports -->
+                <div class="content-section">
+                    <h2 class="text-xl font-bold mb-4">تقارير المخزون</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">حركة المخزون</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>مواد واردة:</span>
+                                    <span class="font-bold text-green-600" id="itemsIn">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>مواد مستخدمة:</span>
+                                    <span class="font-bold text-red-600" id="itemsOut">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>هالك:</span>
+                                    <span class="font-bold text-orange-600" id="wastedItems">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>قيمة المخزون:</span>
+                                    <span class="font-bold" id="inventoryValue">0 درهم</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">تنبيهات المخزون</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>مواد منخفضة:</span>
+                                    <span class="font-bold text-yellow-600" id="lowStockAlerts">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>مواد نفدت:</span>
+                                    <span class="font-bold text-red-600" id="outOfStockAlerts">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>مواد منتهية:</span>
+                                    <span class="font-bold text-orange-600" id="expiredItems">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">كفاءة المخزون</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>معدل الدوران:</span>
+                                    <span class="font-bold" id="turnoverRate">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>أيام التوريد:</span>
+                                    <span class="font-bold" id="daysOfSupply">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>دقة التنبؤ:</span>
+                                    <span class="font-bold" id="forecastAccuracy">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="content-section">
+                    <h2 class="text-xl font-bold mb-4">تصدير التقارير</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <button class="btn btn-secondary" onclick="adminPanel.exportReport('pdf')">
+                            <i class="fas fa-file-pdf ml-2"></i>
+                            تصدير PDF
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.exportReport('excel')">
+                            <i class="fas fa-file-excel ml-2"></i>
+                            تصدير Excel
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.exportReport('csv')">
+                            <i class="fas fa-file-csv ml-2"></i>
+                            تصدير CSV
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.printReport()">
+                            <i class="fas fa-print ml-2"></i>
+                            طباعة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Page -->
+            <div id="inventory" class="content-page">
+                <div class="content-header">
+                    <h1>إدارة المخزون</h1>
+                    <p>مراقبة وإدارة المواد الخام والمخزون</p>
+                    <div class="flex space-x-reverse space-x-2">
+                        <button class="btn btn-primary" onclick="adminPanel.openModal('addInventoryModal')">
+                            <i class="fas fa-plus ml-2"></i>
+                            إضافة مادة خام
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.openModal('addSupplierModal')">
+                            <i class="fas fa-truck ml-2"></i>
+                            إضافة مورد
+                        </button>
+                        <button class="btn btn-info" onclick="adminPanel.generateInventoryReport()">
+                            <i class="fas fa-file-export ml-2"></i>
+                            تقرير المخزون
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inventory Stats -->
+                <div class="stats-grid mb-6">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-green-500">
+                                <i class="fas fa-box"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalItems">0</div>
+                        <div class="stat-label">إجمالي المواد</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-yellow-500">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="lowStockItems">0</div>
+                        <div class="stat-label">مواد منخفضة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-red-500">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="outOfStockItems">0</div>
+                        <div class="stat-label">مواد نفدت</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-blue-500">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalSuppliers">0</div>
+                        <div class="stat-label">إجمالي الموردين</div>
+                    </div>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="content-section">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">المواد الخام</h2>
+                        <div class="flex space-x-reverse space-x-2">
+                            <input type="text" placeholder="بحث عن مادة..." class="px-3 py-2 border rounded-lg" id="inventorySearch" onkeyup="adminPanel.filterInventory()">
+                            <select class="px-3 py-2 border rounded-lg" id="categoryFilter" onchange="adminPanel.filterInventory()">
+                                <option value="">جميع الفئات</option>
+                                <option value="dairy">منتجات الألبان</option>
+                                <option value="meat">اللحوم والدواجن</option>
+                                <option value="vegetables">الخضروات</option>
+                                <option value="grains">الحبوب والدقيق</option>
+                                <option value="beverages">المشروبات</option>
+                                <option value="packaging">التغليف</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المادة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الفئة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الكمية</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الوحدة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحد الأدنى</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المورد</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">آخر تحديث</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="inventoryTableBody">
+                                <!-- Inventory items will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Suppliers Section -->
+                <div class="content-section mt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">الموردون</h2>
+                        <button class="btn btn-secondary" onclick="adminPanel.openModal('addSupplierModal')">
+                            <i class="fas fa-plus ml-2"></i>
+                            إضافة مورد
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="suppliersList">
+                        <!-- Suppliers will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employees Page -->
+            <div id="employees" class="content-page">
+                <div class="content-header">
+                    <h1>إدارة الموظفين</h1>
+                    <p>إضافة وإدارة بيانات الموظفين وجداول العمل</p>
+                    <div class="flex space-x-reverse space-x-2">
+                        <button class="btn btn-primary" onclick="adminPanel.openModal('addEmployeeModal')">
+                            <i class="fas fa-plus ml-2"></i>
+                            إضافة موظف جديد
+                        </button>
+                        <button class="btn btn-secondary" onclick="adminPanel.openModal('scheduleModal')">
+                            <i class="fas fa-calendar-alt ml-2"></i>
+                            إدارة الجداول
+                        </button>
+                        <button class="btn btn-info" onclick="adminPanel.generateEmployeeReport()">
+                            <i class="fas fa-file-export ml-2"></i>
+                            تقرير الموظفين
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Employee Stats -->
+                <div class="stats-grid mb-6">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-blue-500">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalEmployees">0</div>
+                        <div class="stat-label">إجمالي الموظفين</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-green-500">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="activeEmployees">0</div>
+                        <div class="stat-label">موظفين نشطين</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-yellow-500">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="onDutyEmployees">0</div>
+                        <div class="stat-label">في الخدمة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon bg-purple-500">
+                                <i class="fas fa-award"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="avgPerformance">0%</div>
+                        <div class="stat-label">متوسط الأداء</div>
+                    </div>
+                </div>
+
+                <!-- Employee Table -->
+                <div class="content-section">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">قائمة الموظفين</h2>
+                        <div class="flex space-x-reverse space-x-2">
+                            <input type="text" placeholder="البحث عن موظف..." class="px-3 py-2 border rounded-lg" id="employeeSearch" onkeyup="adminPanel.filterEmployees()">
+                            <select class="px-3 py-2 border rounded-lg" id="departmentFilter" onchange="adminPanel.filterEmployees()">
+                                <option value="">جميع الأقسام</option>
+                                <option value="kitchen">المطبخ</option>
+                                <option value="service">خدمة العملاء</option>
+                                <option value="management">الإدارة</option>
+                                <option value="delivery">التوصيل</option>
+                                <option value="cleaning">النظافة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الصورة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الاسم</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المنصب</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">القسم</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الهاتف</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">البريد</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الأداء</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="employeeTableBody">
+                                <!-- Employees will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Schedule Overview -->
+                <div class="content-section mt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">جدول هذا الأسبوع</h2>
+                        <div class="flex space-x-reverse space-x-2">
+                            <button class="btn btn-secondary" onclick="adminPanel.previousWeek()">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                            <span class="px-3 py-2 bg-gray-100 rounded-lg" id="currentWeek">الأسبوع الحالي</span>
+                            <button class="btn btn-secondary" onclick="adminPanel.nextWeek()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-max">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الموظف</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الأحد</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإثنين</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الثلاثاء</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الأربعاء</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الخميس</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الجمعة</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">السبت</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="scheduleTableBody">
+                                    <!-- Schedule will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">آخر طلب</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="customerTableBody">
+                                <!-- Customers will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Customer Segments -->
+                <div class="content-section mt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold">شرائح العملاء</h2>
+                        <button class="btn btn-secondary" onclick="adminPanel.refreshSegments()">
+                            <i class="fas fa-sync ml-2"></i>
+                            تحديث الشرائح
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="customerSegments">
+                        <!-- Customer segments will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings" class="content-page">
+                <div class="content-header">
+                    <h1>الإعدادات</h1>
+                    <p>إعدادات النظام والمطعم</p>
+                    <div class="flex space-x-reverse space-x-2">
+                        <button class="btn btn-primary" onclick="adminPanel.saveAllSettings()">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">رسوم التوصيل</label>
+                                    <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-md" value="10" min="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">وقت التوصيل التقديري (دقائق)</label>
+                                    <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-md" value="30" min="0">
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="delivery" class="ml-2" checked>
+                                    <label for="delivery" class="text-sm font-medium text-gray-700">تفعيل خدمة التوصيل</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Settings -->
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold mb-4">إعدادات الدفع</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="cash" class="ml-2" checked>
+                                    <label for="cash" class="text-sm font-medium text-gray-700">الدفع عند الاستلام</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="card" class="ml-2" checked>
+                                    <label for="card" class="text-sm font-medium text-gray-700">بطاقة الائتمان</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="wallet" class="ml-2">
+                                    <label for="wallet" class="text-sm font-medium text-gray-700">المحافظ الإلكترونية</label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">ضريبة القيمة المضافة (%)</label>
+                                    <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-md" value="20" min="0" max="100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-save ml-2"></i>
+                            حفظ الإعدادات
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="modal hidden" onclick="if(event.target === this) adminPanel.closeModal('addItemModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة صنف جديد</h3>
+                <button class="modal-close" onclick="adminPanel.closeModal('addItemModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="addItemForm">
+                <div class="form-group">
+                    <label class="form-label">اسم الصنف</label>
+                    <input type="text" class="form-input" id="itemName" data-validate="required|minLength:2" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الفئة</label>
+                    <select class="form-select" id="itemCategory" data-validate="required" required>
+                        <option value="">اختر الفئة</option>
+                        <option value="appetizers">مقبلات</option>
+                        <option value="pizza">بيتزا</option>
+                        <option value="pasta">باستا</option>
+                        <option value="salads">سلطات</option>
+                        <option value="drinks">مشروبات</option>
+                        <option value="desserts">حلويات</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">السعر (درهم)</label>
+                    <input type="number" class="form-input" id="itemPrice" data-validate="required|price" min="0" step="0.5" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الوصف</label>
+                    <textarea class="form-textarea" id="itemDescription" rows="3" data-validate="maxLength:500"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">صورة الصنف</label>
+                    <div class="space-y-2">
+                        <input type="file" class="form-input" id="itemImage" data-validate="image" accept="image/*" onchange="adminPanel.previewImage(event)">
+                        <div id="imagePreview" class="hidden">
+                            <img id="previewImg" src="" alt="معاينة الصورة" class="w-full h-32 object-cover rounded-lg border border-gray-300">
+                            <button type="button" class="text-red-600 text-sm mt-2" onclick="adminPanel.removeImage()">
+                                <i class="fas fa-trash ml-1"></i>
+                                إزالة الصورة
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500">الصيغ المسموحة: JPG, PNG, GIF. الحد الأقصى: 5MB</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الحالة</label>
+                    <select class="form-select" id="itemStatus" data-validate="required" required>
+                        <option value="available">متوفر</option>
+                        <option value="unavailable">غير متوفر</option>
+                    </select>
+                </div>
+                
+                <div class="flex justify-end space-x-reverse space-x-2">
+                    <button type="button" class="btn btn-secondary" onclick="adminPanel.closeModal('addItemModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        إضافة الصنف
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/integration-manager.js"></script>
+    <script src="js/admin-modules.js"></script>
+    <script src="js/admin-panel.js"></script>
+    <script>
+        // Initialize auth system
+        window.auth = new AuthSystem();
+        
+        // Initialize admin panel
+        window.adminPanel = new AdminPanel();
+        
+        // Check authentication before loading admin panel
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide all modals initially
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.add('hidden');
+            });
+            
+            if (!window.auth || !window.auth.isAuthenticated()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Display user info in header
+            const user = window.auth.getUser();
+            if (user) {
+                const userInfoElement = document.querySelector('.user-info');
+                if (userInfoElement) {
+                    userInfoElement.innerHTML = `
+                        <div class="flex items-center space-x-reverse space-x-2">
+                            <i class="fas fa-user-circle text-2xl"></i>
+                            <div>
+                                <div class="text-sm font-semibold">${user.name}</div>
+                                <div class="text-xs text-gray-400">${user.role}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="site.contact.title">اتصل بنا - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-red-800 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <h1 class="text-2xl font-bold">مطعم روما الإيطالي</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="hover:text-red-200 transition" data-translate="nav.home">الرئيسية</a>
+                    <a href="menu.html" class="hover:text-red-200 transition" data-translate="nav.menu">القائمة</a>
+                    <a href="about.html" class="hover:text-red-200 transition" data-translate="nav.about">من نحن</a>
+                    <a href="opinions.html" class="hover:text-red-200 transition" data-translate="nav.opinions">الآراء</a>
+                    <a href="contact.html" class="hover:text-red-200 transition font-bold" data-translate="nav.contact">اتصل بنا</a>
+                    <button id="adminBtn" class="bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                        <i class="fas fa-user-shield ml-2"></i><span data-translate="nav.admin">Admin</span>
+                    </button>
+                    
+                    <!-- Language Switcher -->
+                    <div class="language-switcher relative">
+                        <button class="flex items-center space-x-reverse space-x-2 bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                            <span class="current-lang">🇸🇦 العربية</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        <div class="language-dropdown absolute top-full right-0 mt-2 bg-white rounded-lg shadow-lg min-w-max hidden z-50">
+                            <!-- Dropdown content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-red-800 to-red-600 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold mb-4" data-translate="contact.title">اتصل بنا</h1>
+            <p class="text-xl" data-translate="contact.subtitle">نحن هنا لخدمتك والإجابة على استفساراتك</p>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h3 class="text-2xl font-bold mb-6 text-red-700" data-translate="contact.info.title">معلومات التواصل</h3>
+                        <div class="space-y-6">
+                            <div class="flex items-center">
+                                <div class="bg-red-100 w-12 h-12 rounded-full flex items-center justify-center ml-4">
+                                    <i class="fas fa-map-marker-alt text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800" data-translate="contact.info.address">العنوان</h4>
+                                    <p class="text-gray-600" data-translate="contact.info.addressText">شارع الملك فهد، الرياض، المملكة العربية السعودية</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="bg-red-100 w-12 h-12 rounded-full flex items-center justify-center ml-4">
+                                    <i class="fas fa-phone text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800" data-translate="contact.info.phone">الهاتف</h4>
+                                    <p class="text-gray-600" dir="ltr">+966 50 123 4567</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="bg-red-100 w-12 h-12 rounded-full flex items-center justify-center ml-4">
+                                    <i class="fas fa-envelope text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800" data-translate="contact.info.email">البريد الإلكتروني</h4>
+                                    <p class="text-gray-600">info@romarestaurant.sa</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                            <div class="flex items-center">
+                                <div class="bg-red-100 w-12 h-12 rounded-full flex items-center justify-center ml-4">
+                                    <i class="fas fa-clock text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800" data-translate="contact.info.hours">ساعات العمل</h4>
+                                    <p class="text-gray-600" data-translate="contact.info.hoursText">الأحد - الخميس: 11:00 ص - 11:00 م<br>الجمعة - السبت: 12:00 م - 12:00 ص</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Social Media -->
+                        <div class="mt-8 pt-8 border-t border-gray-200">
+                            <h4 class="font-bold text-gray-800 mb-4" data-translate="contact.social.title">تابعنا على</h4>
+                            <div class="flex space-x-reverse space-x-4">
+                                <a href="#" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                                    <i class="fab fa-facebook"></i>
+                                </a>
+                                <a href="#" class="bg-pink-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-pink-700 transition">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="#" class="bg-blue-400 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-700 transition">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h3 class="text-2xl font-bold mb-6 text-red-700" data-translate="contact.form.title">أرسل لنا رسالة</h3>
+                        <form id="contactForm">
+                            <div class="mb-6">
+                                <label class="block text-gray-700 mb-2" data-translate="contact.form.name">الاسم</label>
+                                <input type="text" id="contactName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 text-right" required>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-gray-700 mb-2" data-translate="contact.form.email">البريد الإلكتروني</label>
+                                <input type="email" id="contactEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 text-right" required>
+                            </div>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-gray-700 mb-2" data-translate="contact.form.message">رسالتك</label>
+                                <textarea id="message" rows="4" data-translate-placeholder="contact.form.message" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 text-right" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition" data-translate="contact.form.send">
+                                إرسال الرسالة
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-red-800" data-translate="contact.map.title">موقعنا على الخريطة</h2>
+            <div class="rounded-lg overflow-hidden shadow-xl">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3634.123456789!2d46.7219!3d24.7136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNMKwNDInNS41NiTiIDEwwrw0MyczMTEuMyJF!5e0!3m2!1sen!2ssa!4v1234567890"
+                    width="100%" 
+                    height="450" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy"
+                    class="w-full">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-red-800" data-translate="contact.faq.title">الأسئلة الشائعة</h2>
+            <div class="max-w-3xl mx-auto">
+                <div class="space-y-4">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <button class="faq-toggle w-full text-right flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800" data-translate="contact.faq.q1">هل تقبلون الحجوزات؟</h3>
+                            <i class="fas fa-chevron-down text-red-600"></i>
+                        </button>
+                        <div class="faq-content hidden mt-4 text-gray-600" data-translate="contact.faq.a1">
+                            نعم، نقبل الحجوزات عبر الهاتف أو من خلال موقعنا الإلكتروني. ننصح بالحجز المسبق خاصة في عطلات نهاية الأسبوع.
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <button class="faq-toggle w-full text-right flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800" data-translate="contact.faq.q2">هل تقدمون خدمة التوصيل؟</h3>
+                            <i class="fas fa-chevron-down text-red-600"></i>
+                        </button>
+                        <div class="faq-content hidden mt-4 text-gray-600" data-translate="contact.faq.a2">
+                            نعم، نقدم خدمة التوصيل في جميع أنحاء الرياض عبر شركاء التوصيل المتعاقد معهم.
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <button class="faq-toggle w-full text-right flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800" data-translate="contact.faq.q3">هل لديكم خيارات نباتية؟</h3>
+                            <i class="fas fa-chevron-down text-red-600"></i>
+                        </button>
+                        <div class="faq-content hidden mt-4 text-gray-600" data-translate="contact.faq.a3">
+                            بالتأكيد! لدينا مجموعة واسعة من الأطباق النباتية اللذيذة including pasta, pizza, and salads.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-20 bg-red-800 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-6" data-translate="contact.cta.title">ننتظر زيارتك!</h2>
+            <p class="text-xl mb-8" data-translate="contact.cta.subtitle">تعال واستمتع بتجربة طعام إيطالية لا تُنسى</p>
+            <div class="flex justify-center space-x-reverse space-x-4">
+                <a href="tel:+212612345678" class="bg-white text-red-800 px-8 py-4 rounded-full text-lg hover:bg-red-100 transition transform hover:scale-105">
+                    <i class="fas fa-phone ml-2"></i><span data-translate="contact.cta.call">اتصل الآن</span>
+                </a>
+                <a href="menu.html" class="bg-red-600 text-white px-8 py-4 rounded-full text-lg hover:bg-red-700 transition transform hover:scale-105">
+                    <i class="fas fa-utensils ml-2"></i><span data-translate="contact.cta.menu">اطلع على القائمة</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-reverse space-x-2 mb-4">
+                        <i class="fas fa-utensils text-xl"></i>
+                        <span class="text-xl font-bold">مطعم روما الإيطالي</span>
+                    </div>
+                    <p class="text-gray-400">تجربة طعام إيطالية أصيلة في قلب الرياض</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-white transition">الرئيسية</a></li>
+                        <li><a href="menu.html" class="text-gray-400 hover:text-white transition">القائمة</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition">من نحن</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-white transition">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">معلومات التواصل</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt ml-2"></i>شارع الملك فهد، الرياض</li>
+                        <li><i class="fas fa-phone ml-2"></i>+212 6 12 34 56 78</li>
+                        <li><i class="fas fa-envelope ml-2"></i>info@romarestaurant.sa</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">تابعنا</h4>
+                    <div class="flex space-x-reverse space-x-4">
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p data-translate="footer.copyright">© 2024 جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Admin Login Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold mb-6 text-red-800" data-translate="admin.loginTitle">تسجيل دخول المشرف</h3>
+            <form id="adminLoginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" data-translate="admin.username">اسم المستخدم</label>
+                    <input type="text" id="adminUsername" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2" data-translate="admin.password">كلمة المرور</label>
+                    <input type="password" id="adminPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" required>
+                </div>
+                <div class="flex space-x-reverse space-x-4">
+                    <button type="submit" class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition" data-translate="admin.login">
+                        دخول
+                    </button>
+                    <button type="button" id="closeAdminModal" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition" data-translate="admin.cancel">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="js/restaurant-hours.js"></script>
+    <script src="contact.js"></script>
+</body>
+</html>

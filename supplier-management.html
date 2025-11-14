@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الموردين والمشتريات - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .supplier-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .supplier-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #7c3aed, #6d28d9);
+        }
+        
+        .supplier-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .status-active { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .status-inactive { background: linear-gradient(135deg, #6b7280, #4b5563); color: white; }
+        .status-pending { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .status-blacklisted { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        
+        .performance-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .performance-excellent { background: #10b981; color: white; }
+        .performance-good { background: #3b82f6; color: white; }
+        .performance-average { background: #f59e0b; color: white; }
+        .performance-poor { background: #ef4444; color: white; }
+        
+        .order-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .order-card:hover {
+            border-color: #7c3aed;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+        }
+        
+        .procurement-chart {
+            height: 200px;
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            border-radius: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cost-analysis {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #7c3aed, #6d28d9);
+        }
+        
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+        
+        .category-food { background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; }
+        .category-beverage { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+        .category-equipment { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; }
+        .category-packaging { background: linear-gradient(135deg, #059669, #047857); color: white; }
+        .category-cleaning { background: linear-gradient(135deg, #6b7280, #4b5563); color: white; }
+        
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .priority-urgent { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        .priority-high { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .priority-medium { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .priority-low { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        
+        .timeline-item {
+            position: relative;
+            padding-right: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0.5rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            background: #7c3aed;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            right: 0.375rem;
+            top: 1.25rem;
+            width: 2px;
+            height: calc(100% - 0.75rem);
+            background: #e5e7eb;
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .quality-score {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .quality-star {
+            color: #fbbf24;
+            font-size: 1rem;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-6">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-truck text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">إدارة الموردين والمشتريات</h1>
+                        <p class="text-purple-200">إدارة الموردين والطلبات وتحليل التكاليف</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="supplierSystem.exportProcurementReport()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-download ml-2"></i>
+                        تصدير التقرير
+                    </button>
+                    <button onclick="supplierSystem.createPurchaseOrder()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-plus ml-2"></i>
+                        طلب شراء جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-handshake text-3xl text-purple-600 mb-2"></i>
+                <h3 class="text-lg font-semibold text-gray-700">إجمالي الموردين</h3>
+                <p id="totalSuppliers" class="text-2xl font-bold text-purple-600">0</p>
+                <p class="text-sm text-gray-500 mt-1">مورد</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shopping-cart text-3xl text-blue-600 mb-2"></i>
+                <h3 class="text-lg font-semibold text-gray-700">الطلبات النشطة</h3>
+                <p id="activeOrders" class="text-2xl font-bold text-blue-600">0</p>
+                <p class="text-sm text-gray-500 mt-1">طلب</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-money-bill-wave text-3xl text-green-600 mb-2"></i>
+                <h3 class="text-lg font-semibold text-gray-700">إجمالي المشتريات</h3>
+                <p id="totalPurchases" class="text-2xl font-bold text-green-600">0</p>
+                <p class="text-sm text-gray-500 mt-1">ريال سعودي</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line text-3xl text-orange-600 mb-2"></i>
+                <h3 class="text-lg font-semibold text-gray-700">متوسط التكلفة</h3>
+                <p id="avgCost" class="text-2xl font-bold text-orange-600">0</p>
+                <p class="text-sm text-gray-500 mt-1">ريال سعودي</p>
+            </div>
+        </div>
+
+        <!-- Suppliers List -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-users text-purple-600 ml-2"></i>
+                    قائمة الموردين
+                </h2>
+                <div class="flex gap-2">
+                    <button class="filter-chip active" onclick="supplierSystem.filterSuppliers('all')">
+                        الكل
+                    </button>
+                    <button class="filter-chip" onclick="supplierSystem.filterSuppliers('active')">
+                        نشط
+                    </button>
+                    <button class="filter-chip" onclick="supplierSystem.filterSuppliers('pending')">
+                        تحت المراجعة
+                    </button>
+                    <button onclick="supplierSystem.showAddSupplierModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        إضافة مورد
+                    </button>
+                </div>
+            </div>
+            <div id="suppliersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Supplier cards will be populated here -->
+            </div>
+        </div>
+
+        <!-- Purchase Orders -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-file-invoice text-blue-600 ml-2"></i>
+                    أوامر الشراء
+                </h2>
+                <div class="flex gap-2">
+                    <button class="filter-chip active" onclick="supplierSystem.filterOrders('all')">
+                        الكل
+                    </button>
+                    <button class="filter-chip" onclick="supplierSystem.filterOrders('pending')">
+                        معلق
+                    </button>
+                    <button class="filter-chip" onclick="supplierSystem.filterOrders('delivered')">
+                        تم التسليم
+                    </button>
+                </div>
+            </div>
+            <div id="ordersList" class="space-y-4">
+                <!-- Purchase orders will be populated here -->
+            </div>
+        </div>
+
+        <!-- Procurement Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-area text-green-600 ml-2"></i>
+                    تحليل المشتريات
+                </h2>
+                <div class="supplier-card">
+                    <div class="procurement-chart mb-4">
+                        <canvas id="procurementChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm text-gray-600">أعلى فئة</p>
+                            <p id="topCategory" class="font-bold text-lg text-green-600">المواد الغذائية</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">أفضل مورد</p>
+                            <p id="topSupplier" class="font-bold text-lg text-purple-600">شركة الأغذية</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-calculator text-orange-600 ml-2"></i>
+                    تحليل التكاليف
+                </h2>
+                <div class="cost-analysis">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <p class="text-sm text-gray-600">تكلفة المواد</p>
+                            <p id="materialCost" class="font-bold text-lg">0 ر.س</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">تكلفة النقل</p>
+                            <p id="shippingCost" class="font-bold text-lg text-blue-600">0 ر.س</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">الرسوم والضرائب</p>
+                            <p id="taxesCost" class="font-bold text-lg text-red-600">0 ر.س</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">التكاليف الأخرى</p>
+                            <p id="otherCost" class="font-bold text-lg text-gray-600">0 ر.س</p>
+                        </div>
+                    </div>
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-bold">إجمالي التكلفة</span>
+                            <span id="totalCost" class="text-2xl font-bold text-purple-600">0 ر.س</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Timeline -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-history text-blue-600 ml-2"></i>
+                النشاط الحديث
+            </h2>
+            <div class="supplier-card">
+                <div id="activityTimeline" class="space-y-4">
+                    <!-- Timeline items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Supplier Modal -->
+    <div id="addSupplierModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">إضافة مورد جديد</h3>
+            <form id="addSupplierForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">اسم الشركة</label>
+                    <input type="text" name="companyName" required class="w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">اسم جهة الاتصال</label>
+                    <input type="text" name="contactName" required class="w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني</label>
+                    <input type="email" name="email" required class="w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">رقم الهاتف</label>
+                    <input type="tel" name="phone" required class="w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">فئة المنتجات</label>
+                    <select name="category" required class="w-full p-2 border border-gray-300 rounded-lg">
+                        <option value="">اختر الفئة</option>
+                        <option value="food">مواد غذائية</option>
+                        <option value="beverage">مشروبات</option>
+                        <option value="equipment">معدات</option>
+                        <option value="packaging">تغليف</option>
+                        <option value="cleaning">تنظيف</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">العنوان</label>
+                    <textarea name="address" rows="3" class="w-full p-2 border border-gray-300 rounded-lg"></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                        حفظ
+                    </button>
+                    <button type="button" onclick="supplierSystem.closeAddSupplierModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Order Modal -->
+    <div id="createOrderModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">إنشاء أمر شراء جديد</h3>
+            <form id="createOrderForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">المورد</label>
+                        <select name="supplierId" required class="w-full p-2 border border-gray-300 rounded-lg">
+                            <option value="">اختر المورد</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">الأولوية</label>
+                        <select name="priority" required class="w-full p-2 border border-gray-300 rounded-lg">
+                            <option value="low">منخفضة</option>
+                            <option value="medium">متوسطة</option>
+                            <option value="high">عالية</option>
+                            <option value="urgent">عاجلة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">تاريخ التسليم المتوقع</label>
+                        <input type="date" name="expectedDelivery" required class="w-full p-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">الميزانية</label>
+                        <input type="number" name="budget" required class="w-full p-2 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">ملاحظات</label>
+                    <textarea name="notes" rows="3" class="w-full p-2 border border-gray-300 rounded-lg"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">عناصر الطلب</label>
+                    <div id="orderItems" class="space-y-2">
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" placeholder="اسم المنتج" class="p-2 border border-gray-300 rounded">
+                            <input type="number" placeholder="الكمية" class="p-2 border border-gray-300 rounded">
+                            <input type="number" placeholder="السعر" class="p-2 border border-gray-300 rounded">
+                        </div>
+                    </div>
+                    <button type="button" onclick="supplierSystem.addOrderItem()" class="mt-2 text-purple-600 hover:text-purple-700">
+                        <i class="fas fa-plus ml-1"></i>
+                        إضافة عنصر
+                    </button>
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition">
+                        إنشاء الطلب
+                    </button>
+                    <button type="button" onclick="supplierSystem.closeCreateOrderModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/supplier-management.js"></script>
+</body>
+</html>

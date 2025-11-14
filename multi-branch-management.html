@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الفروع المتعددة - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .branch-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-right: 4px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .branch-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .branch-card.active {
+            border-right-color: #10b981;
+        }
+        
+        .branch-card.inactive {
+            border-right-color: #ef4444;
+            opacity: 0.7;
+        }
+        
+        .branch-card.maintenance {
+            border-right-color: #f59e0b;
+        }
+        
+        .branch-status {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .branch-status.online {
+            background: #10b981;
+        }
+        
+        .branch-status.offline {
+            background: #ef4444;
+        }
+        
+        .branch-status.maintenance {
+            background: #f59e0b;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .branch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .branch-info {
+            flex: 1;
+        }
+        
+        .branch-name {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+        
+        .branch-address {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .branch-contact {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .branch-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+        
+        .branch-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .performance-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .performance-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .performance-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+        
+        .performance-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .inventory-status {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .inventory-status.good {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .inventory-status.warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .inventory-status.critical {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .staff-member {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .staff-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-left: 0.75rem;
+        }
+        
+        .staff-info {
+            flex: 1;
+        }
+        
+        .staff-name {
+            font-weight: 500;
+            color: #1f2937;
+        }
+        
+        .staff-role {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        .staff-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .staff-status.active {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .staff-status.offline {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .staff-status.break {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 0.75rem;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .comparison-table th {
+            background: #f9fafb;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .metric-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .metric-indicator.positive {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .metric-indicator.negative {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .metric-indicator.neutral {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .branch-selector {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+        
+        .branch-chip {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            white-space: nowrap;
+        }
+        
+        .branch-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .branch-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .alert-badge {
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .sync-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .sync-status.synced {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .sync-status.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .sync-status.error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-4 sticky top-0 z-50">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-store text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">إدارة الفروع المتعددة</h1>
+                        <p class="text-purple-200 text-sm">إدارة ومراقبة جميع الفروع</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="branchSystem.syncAllBranches()" class="text-white">
+                        <i class="fas fa-sync-alt text-xl"></i>
+                    </button>
+                    <button onclick="branchSystem.showNotifications()" class="relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                    </button>
+                    <button onclick="branchSystem.showSettings()" class="text-white">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4">
+        <!-- Overview Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="performance-card">
+                <div class="performance-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div class="performance-value">5</div>
+                <div class="performance-label">إجمالي الفروع</div>
+            </div>
+            
+            <div class="performance-card">
+                <div class="performance-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="performance-value">4</div>
+                <div class="performance-label">فروع نشطة</div>
+            </div>
+            
+            <div class="performance-card">
+                <div class="performance-icon">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div class="performance-value">1</div>
+                <div class="performance-label">فرع تحت الصيانة</div>
+            </div>
+            
+            <div class="performance-card">
+                <div class="performance-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="performance-value">92%</div>
+                <div class="performance-label">متوسط الأداء</div>
+            </div>
+        </div>
+
+        <!-- Branch Selector -->
+        <div class="branch-selector">
+            <button class="branch-chip active" onclick="branchSystem.selectBranch('all')">جميع الفروع</button>
+            <button class="branch-chip" onclick="branchSystem.selectBranch(1)">الفرع الرئيسي</button>
+            <button class="branch-chip" onclick="branchSystem.selectBranch(2)">الفرع الشمالي</button>
+            <button class="branch-chip" onclick="branchSystem.selectBranch(3)">الفرع الجنوبي</button>
+            <button class="branch-chip" onclick="branchSystem.selectBranch(4)">فرع الرياض</button>
+            <button class="branch-chip" onclick="branchSystem.selectBranch(5)">فرع جدة</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="flex border-b overflow-x-auto">
+                <button class="tab-button active" onclick="branchSystem.switchTab('overview')">نظرة عامة</button>
+                <button class="tab-button" onclick="branchSystem.switchTab('performance')">الأداء</button>
+                <button class="tab-button" onclick="branchSystem.switchTab('inventory')">المخزون</button>
+                <button class="tab-button" onclick="branchSystem.switchTab('staff')">الموظفون</button>
+                <button class="tab-button" onclick="branchSystem.switchTab('comparison')">المقارنة</button>
+                <button class="tab-button" onclick="branchSystem.switchTab('settings')">الإعدادات</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overviewTab" class="tab-content active p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">نظرة عامة على الفروع</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="branchSystem.addBranch()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة فرع
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Branches Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="branchesGrid">
+                    <!-- Main Branch -->
+                    <div class="branch-card active">
+                        <div class="branch-status online"></div>
+                        <div class="branch-header">
+                            <div class="branch-info">
+                                <h4 class="branch-name">الفرع الرئيسي</h4>
+                                <p class="branch-address">الرياض، حي النخيل، شارع الملك فهد 123</p>
+                                <p class="branch-contact">
+                                    <i class="fas fa-phone ml-1"></i>
+                                    011-2345678
+                                    <i class="fas fa-envelope ml-3"></i>
+                                    main@roma-restaurant.com
+                                </p>
+                            </div>
+                            <div class="text-left">
+                                <span class="sync-status synced">
+                                    <i class="fas fa-check ml-1"></i>
+                                    متزامن
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">245</div>
+                                <div class="stat-label">طلب اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">18.5K</div>
+                                <div class="stat-label">إيرادات اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">24</div>
+                                <div class="stat-label">موظف نشط</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">98%</div>
+                                <div class="stat-label">معدل الرضا</div>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-actions">
+                            <button class="action-btn" onclick="branchSystem.viewBranchDetails(1)">
+                                <i class="fas fa-eye ml-1"></i>
+                                التفاصيل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.editBranch(1)">
+                                <i class="fas fa-edit ml-1"></i>
+                                تعديل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.viewBranchReports(1)">
+                                <i class="fas fa-chart-bar ml-1"></i>
+                                التقارير
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- North Branch -->
+                    <div class="branch-card active">
+                        <div class="branch-status online"></div>
+                        <div class="branch-header">
+                            <div class="branch-info">
+                                <h4 class="branch-name">الفرع الشمالي</h4>
+                                <p class="branch-address">الرياض، حي الشمال، شارع العليا 456</p>
+                                <p class="branch-contact">
+                                    <i class="fas fa-phone ml-1"></i>
+                                    011-3456789
+                                    <i class="fas fa-envelope ml-3"></i>
+                                    north@roma-restaurant.com
+                                </p>
+                            </div>
+                            <div class="text-left">
+                                <span class="sync-status synced">
+                                    <i class="fas fa-check ml-1"></i>
+                                    متزامن
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">189</div>
+                                <div class="stat-label">طلب اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">14.2K</div>
+                                <div class="stat-label">إيرادات اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">18</div>
+                                <div class="stat-label">موظف نشط</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">95%</div>
+                                <div class="stat-label">معدل الرضا</div>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-actions">
+                            <button class="action-btn" onclick="branchSystem.viewBranchDetails(2)">
+                                <i class="fas fa-eye ml-1"></i>
+                                التفاصيل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.editBranch(2)">
+                                <i class="fas fa-edit ml-1"></i>
+                                تعديل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.viewBranchReports(2)">
+                                <i class="fas fa-chart-bar ml-1"></i>
+                                التقارير
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- South Branch -->
+                    <div class="branch-card active">
+                        <div class="branch-status online"></div>
+                        <div class="branch-header">
+                            <div class="branch-info">
+                                <h4 class="branch-name">الفرع الجنوبي</h4>
+                                <p class="branch-address">الرياض، حي الجنوب، شارع الأمير محمد 789</p>
+                                <p class="branch-contact">
+                                    <i class="fas fa-phone ml-1"></i>
+                                    011-4567890
+                                    <i class="fas fa-envelope ml-3"></i>
+                                    south@roma-restaurant.com
+                                </p>
+                            </div>
+                            <div class="text-left">
+                                <span class="sync-status pending">
+                                    <i class="fas fa-clock ml-1"></i>
+                                    في الانتظار
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">156</div>
+                                <div class="stat-label">طلب اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">11.8K</div>
+                                <div class="stat-label">إيرادات اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">16</div>
+                                <div class="stat-label">موظف نشط</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">93%</div>
+                                <div class="stat-label">معدل الرضا</div>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-actions">
+                            <button class="action-btn" onclick="branchSystem.viewBranchDetails(3)">
+                                <i class="fas fa-eye ml-1"></i>
+                                التفاصيل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.editBranch(3)">
+                                <i class="fas fa-edit ml-1"></i>
+                                تعديل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.viewBranchReports(3)">
+                                <i class="fas fa-chart-bar ml-1"></i>
+                                التقارير
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Riyadh Branch -->
+                    <div class="branch-card maintenance">
+                        <div class="branch-status maintenance"></div>
+                        <div class="branch-header">
+                            <div class="branch-info">
+                                <h4 class="branch-name">فرع الرياض</h4>
+                                <p class="branch-address">الرياض، حي الروضة، شارع الملك عبدالله 321</p>
+                                <p class="branch-contact">
+                                    <i class="fas fa-phone ml-1"></i>
+                                    011-5678901
+                                    <i class="fas fa-envelope ml-3"></i>
+                                    riyadh@roma-restaurant.com
+                                </p>
+                            </div>
+                            <div class="text-left">
+                                <span class="sync-status error">
+                                    <i class="fas fa-exclamation-triangle ml-1"></i>
+                                    خطأ
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">طلب اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">إيرادات اليوم</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">موظف نشط</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">--</div>
+                                <div class="stat-label">معدل الرضا</div>
+                            </div>
+                        </div>
+                        
+                        <div class="branch-actions">
+                            <button class="action-btn" onclick="branchSystem.viewBranchDetails(4)">
+                                <i class="fas fa-eye ml-1"></i>
+                                التفاصيل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.editBranch(4)">
+                                <i class="fas fa-edit ml-1"></i>
+                                تعديل
+                            </button>
+                            <button class="secondary-btn" onclick="branchSystem.viewBranchReports(4)">
+                                <i class="fas fa-chart-bar ml-1"></i>
+                                التقارير
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Tab -->
+            <div id="performanceTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">أداء الفروع</h3>
+                    <div class="flex gap-3">
+                        <select class="form-select" onchange="branchSystem.changePerformancePeriod(this.value)">
+                            <option value="today">اليوم</option>
+                            <option value="week">هذا الأسبوع</option>
+                            <option value="month">هذا الشهر</option>
+                            <option value="year">هذه السنة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Performance Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">مقارنة الإيرادات</h4>
+                        <div class="chart-container">
+                            <canvas id="revenueComparisonChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">مقارنة عدد الطلبات</h4>
+                        <div class="chart-container">
+                            <canvas id="ordersComparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="mt-6">
+                    <h4 class="font-bold mb-3">مؤشرات الأداء الرئيسية</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>الفرع</th>
+                                <th>الإيرادات</th>
+                                <th>الطلبات</th>
+                                <th>متوسط الطلب</th>
+                                <th>معدل الرضا</th>
+                                <th>الأداء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="performanceTableBody">
+                            <!-- Performance data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Inventory Tab -->
+            <div id="inventoryTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">المخزون عبر الفروع</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="branchSystem.syncInventory()">
+                            <i class="fas fa-sync ml-1"></i>
+                            مزامنة المخزون
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inventory Status -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="inventoryGrid">
+                    <!-- Inventory status for each branch will be populated here -->
+                </div>
+            </div>
+
+            <!-- Staff Tab -->
+            <div id="staffTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">الموظفون عبر الفروع</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="branchSystem.transferStaff()">
+                            <i class="fas fa-exchange-alt ml-1"></i>
+                            نقل موظف
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Staff by Branch -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="staffGrid">
+                    <!-- Staff information for each branch will be populated here -->
+                </div>
+            </div>
+
+            <!-- Comparison Tab -->
+            <div id="comparisonTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">مقارنة الفروع</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="branchSystem.generateComparisonReport()">
+                            <i class="fas fa-file-download ml-1"></i>
+                            تقرير المقارنة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Detailed Comparison -->
+                <div class="bg-white p-6 rounded-lg border">
+                    <h4 class="font-bold mb-4">مقارنة مفصلة</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>المؤشر</th>
+                                <th>الفرع الرئيسي</th>
+                                <th>الفرع الشمالي</th>
+                                <th>الفرع الجنوبي</th>
+                                <th>فرع الرياض</th>
+                                <th>فرع جدة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody">
+                            <!-- Comparison data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">إعدادات الفروع</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="branchSystem.saveAllSettings()">
+                            <i class="fas fa-save ml-1"></i>
+                            حفظ جميع الإعدادات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings by Branch -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="settingsGrid">
+                    <!-- Settings for each branch will be populated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Branch Details Modal -->
+    <div id="branchDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تفاصيل الفرع</h3>
+                <button onclick="branchSystem.closeModal('branchDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="branchDetailsContent">
+                <!-- Branch details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Branch Modal -->
+    <div id="branchFormModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="branchFormTitle">إضافة فرع جديد</h3>
+                <button onclick="branchSystem.closeModal('branchFormModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="branchForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">اسم الفرع</label>
+                        <input type="text" class="form-input" id="branchName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رمز الفرع</label>
+                        <input type="text" class="form-input" id="branchCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الهاتف</label>
+                        <input type="tel" class="form-input" id="branchPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-input" id="branchEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المدير</label>
+                        <input type="text" class="form-input" id="branchManager" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ساعات العمل</label>
+                        <input type="text" class="form-input" id="branchHours" placeholder="مثال: 8:00 ص - 12:00 م">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">العنوان</label>
+                    <textarea class="form-textarea" id="branchAddress" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea class="form-textarea" id="branchNotes" rows="2"></textarea>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="button" class="flex-1 secondary-btn" onclick="branchSystem.closeModal('branchFormModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="flex-1 action-btn">
+                        حفظ الفرع
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Staff Transfer Modal -->
+    <div id="staffTransferModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">نقل موظف</h3>
+                <button onclick="branchSystem.closeModal('staffTransferModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="staffTransferForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">اختر الموظف</label>
+                        <select class="form-select" id="staffMember" required>
+                            <option value="">اختر موظفاً</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">من الفرع</label>
+                        <select class="form-select" id="fromBranch" required>
+                            <option value="">اختر الفرع الحالي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">إلى الفرع</label>
+                        <select class="form-select" id="toBranch" required>
+                            <option value="">اختر الفرع الجديد</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">سبب النقل</label>
+                        <select class="form-select" id="transferReason">
+                            <option value="expansion">توسعة</option>
+                            <option value="replacement">استبدال</option>
+                            <option value="training">تدريب</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات النقل</label>
+                    <textarea class="form-textarea" id="transferNotes" rows="3"></textarea>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="button" class="flex-1 secondary-btn" onclick="branchSystem.closeModal('staffTransferModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="flex-1 action-btn">
+                        تنفيذ النقل
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/multi-branch-management.js"></script>
+</body>
+</html>

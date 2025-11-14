@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز الطاولات - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <link href="css/mobile.css" rel="stylesheet">
+    <link href="https://unpkg.com/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <style>
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 1rem;
+            padding: 2rem;
+            background: linear-gradient(45deg, #f0f0f0 25%, transparent 25%),
+                        linear-gradient(-45deg, #f0f0f0 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, #f0f0f0 75%),
+                        linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        
+        .table-item {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .table-item:hover {
+            transform: scale(1.1);
+        }
+        
+        .table-available {
+            color: #10b981;
+        }
+        
+        .table-reserved {
+            color: #ef4444;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .table-selected {
+            color: #3b82f6;
+            transform: scale(1.15);
+        }
+        
+        .table-shape {
+            width: 60px;
+            height: 60px;
+            border: 3px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .table-round {
+            border-radius: 50%;
+        }
+        
+        .table-square {
+            border-radius: 0.5rem;
+        }
+        
+        .time-slot {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .time-slot:hover:not(.disabled) {
+            background-color: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .time-slot.selected {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background-color: #e5e7eb;
+        }
+        
+        .reservation-step {
+            display: none;
+        }
+        
+        .reservation-step.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .step-indicator.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .special-requests {
+            min-height: 100px;
+        }
+        
+        .calendar-container {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-red-800 to-red-700 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <h1 class="text-2xl font-bold">مطعم روما الإيطالي</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="hover:text-red-200 transition">الرئيسية</a>
+                    <a href="menu.html" class="hover:text-red-200 transition">القائمة</a>
+                    <a href="about.html" class="hover:text-red-200 transition">من نحن</a>
+                    <a href="gallery.html" class="hover:text-red-200 transition">المعرض</a>
+                    <a href="offers.html" class="hover:text-red-200 transition">العروض</a>
+                    <a href="opinions.html" class="hover:text-red-200 transition">الآراء</a>
+                    <a href="reservation.html" class="hover:text-red-200 transition font-bold">الحجز</a>
+                    <a href="contact.html" class="hover:text-red-200 transition">اتصل بنا</a>
+                    
+                    <!-- Language Switcher -->
+                    <div class="language-switcher relative">
+                        <button class="flex items-center space-x-reverse space-x-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition">
+                            <span class="current-lang">🇸🇦 العربية</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        <div class="language-dropdown absolute top-full right-0 mt-2 bg-white rounded-lg shadow-lg min-w-max hidden z-50">
+                            <!-- Dropdown content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <i class="fas fa-calendar-check ml-3"></i>
+                حجز الطاولات
+            </h2>
+            <p class="text-xl opacity-90">احجز طاولتك واستمتع بتجربة عشاء لا تُنسى</p>
+        </div>
+    </section>
+
+    <!-- Reservation Steps Indicator -->
+    <section class="py-8 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-center items-center space-x-reverse space-x-4">
+                <div class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center font-bold" data-step="1">
+                    1
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-bold bg-gray-300 text-gray-600" data-step="2">
+                    2
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-bold bg-gray-300 text-gray-600" data-step="3">
+                    3
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-bold bg-gray-300 text-gray-600" data-step="4">
+                    4
+                </div>
+            </div>
+            <div class="flex justify-center mt-4 space-x-reverse space-x-8 text-sm">
+                <span class="font-semibold text-blue-600">اختيار التاريخ والوقت</span>
+                <span class="text-gray-500">اختيار الطاولة</span>
+                <span class="text-gray-500">بيانات الحجز</span>
+                <span class="text-gray-500">تأكيد الحجز</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Form -->
+    <section class="py-16">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <form id="reservationForm" class="bg-white rounded-xl shadow-lg p-8">
+                <!-- Step 1: Date and Time Selection -->
+                <div class="reservation-step active" data-step="1">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">
+                        <i class="fas fa-calendar text-blue-600 ml-3"></i>
+                        اختر التاريخ والوقت
+                    </h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-3">تاريخ الحجز</label>
+                            <div class="calendar-container p-4">
+                                <input type="text" id="reservationDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="اختر التاريخ">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-3">وقت الحجز</label>
+                            <div class="grid grid-cols-3 gap-2" id="timeSlots">
+                                <!-- Time slots will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-end">
+                        <button type="button" onclick="reservationSystem.nextStep()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                            التالي <i class="fas fa-arrow-left mr-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Table Selection -->
+                <div class="reservation-step" data-step="2">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">
+                        <i class="fas fa-chair text-blue-600 ml-3"></i>
+                        اختر الطاولة
+                    </h3>
+                    
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between bg-gray-50 rounded-lg p-4">
+                            <div class="flex items-center space-x-reverse space-x-6">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 border-2 border-green-500 rounded ml-2"></div>
+                                    <span class="text-sm">متاحة</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 border-2 border-red-500 rounded ml-2 opacity-60"></div>
+                                    <span class="text-sm">محجوزة</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 border-2 border-blue-500 rounded ml-2"></div>
+                                    <span class="text-sm">محددة</span>
+                                </div>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <i class="fas fa-users ml-1"></i>
+                                <span id="partySizeDisplay">2 أشخاص</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-grid" id="tableGrid">
+                        <!-- Tables will be populated by JavaScript -->
+                    </div>
+                    
+                    <div class="mt-8 flex justify-between">
+                        <button type="button" onclick="reservationSystem.previousStep()" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                            <i class="fas fa-arrow-right ml-2"></i> السابق
+                        </button>
+                        <button type="button" onclick="reservationSystem.nextStep()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                            التالي <i class="fas fa-arrow-left mr-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Customer Information -->
+                <div class="reservation-step" data-step="3">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">
+                        <i class="fas fa-user text-blue-600 ml-3"></i>
+                        بيانات الحجز
+                    </h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">الاسم الكامل *</label>
+                            <input type="text" id="customerName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="أدخل اسمك الكامل">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">رقم الجوال *</label>
+                            <input type="tel" id="customerPhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="05xxxxxxxx">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">البريد الإلكتروني</label>
+                            <input type="email" id="customerEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="email@example.com">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">عدد الأشخاص *</label>
+                            <select id="partySize" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="1">شخص واحد</option>
+                                <option value="2" selected>شخصان</option>
+                                <option value="3">3 أشخاص</option>
+                                <option value="4">4 أشخاص</option>
+                                <option value="5">5 أشخاص</option>
+                                <option value="6">6 أشخاص</option>
+                                <option value="7">7 أشخاص</option>
+                                <option value="8">8 أشخاص</option>
+                                <option value="9">9 أشخاص</option>
+                                <option value="10">10 أشخاص</option>
+                                <option value="more">أكثر من 10</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">مناسبة خاصة</label>
+                            <select id="occasion" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">لا يوجد</option>
+                                <option value="birthday">عيد ميلاد</option>
+                                <option value="anniversary">ذكرى سنوية</option>
+                                <option value="business">موعد عمل</option>
+                                <option value="date">مواعدة</option>
+                                <option value="family">تجمع عائلي</option>
+                                <option value="celebration">احتفال</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">القاعة المفضلة</label>
+                            <select id="preferredArea" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">لا يوجد تفضيل</option>
+                                <option value="indoor">قاعة داخلية</option>
+                                <option value="outdoor">منطقة خارجية</option>
+                                <option value="private">غرفة خاصة</option>
+                                <option value="vip">منطقة VIP</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <label class="block text-gray-700 font-semibold mb-2">طلبات خاصة</label>
+                        <textarea id="specialRequests" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent special-requests" placeholder="أي طلبات خاصة أو ملاحظات..."></textarea>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="newsletterSubscribe" class="ml-2">
+                            <span class="text-gray-700">أود تلقي العروض والتحديثات عبر البريد الإلكتروني</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-between">
+                        <button type="button" onclick="reservationSystem.previousStep()" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                            <i class="fas fa-arrow-right ml-2"></i> السابق
+                        </button>
+                        <button type="button" onclick="reservationSystem.nextStep()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                            التالي <i class="fas fa-arrow-left mr-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Confirmation -->
+                <div class="reservation-step" data-step="4">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">
+                        <i class="fas fa-check-circle text-green-600 ml-3"></i>
+                        تأكيد الحجز
+                    </h3>
+                    
+                    <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <h4 class="font-bold text-lg mb-4">تفاصيل الحجز</h4>
+                        <div id="reservationSummary" class="space-y-3">
+                            <!-- Summary will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                        <div class="flex items-start">
+                            <i class="fas fa-info-circle text-blue-600 mt-1 ml-3"></i>
+                            <div class="text-sm text-blue-800">
+                                <p class="font-semibold mb-2">سياسة الحجز:</p>
+                                <ul class="space-y-1">
+                                    <li>• الحجز مجاني ولا يتطلب دفعة مسبقة</li>
+                                    <li>• يرجى الحضور في الوقت المحدد</li>
+                                    <li>• يمكن إلغاء الحجز حتى ساعتين قبل الموعد</li>
+                                    <li>• سيتم الاحتفاظ بالطاولة لمدة 15 دقيقة فقط</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button type="button" onclick="reservationSystem.previousStep()" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                            <i class="fas fa-arrow-right ml-2"></i> السابق
+                        </button>
+                        <button type="submit" class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition font-semibold">
+                            <i class="fas fa-check ml-2"></i>
+                            تأكيد الحجز
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div id="reservationSuccessModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg max-w-md w-full p-8 text-center">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-green-600 text-3xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-4">تم الحجز بنجاح!</h3>
+            <p class="text-gray-600 mb-6">تم تأكيد حجز طاولتك بنجاح. سيصلك تأكيد عبر SMS والبريد الإلكتروني.</p>
+            <div id="confirmationDetails" class="bg-gray-50 rounded-lg p-4 mb-6 text-right">
+                <!-- Confirmation details will be populated here -->
+            </div>
+            <button onclick="reservationSystem.closeSuccessModal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition w-full">
+                حسناً
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">مطعم روما الإيطالي</h3>
+                    <p class="text-gray-300">تذوق الطعم الأصيل لإيطاليا في قلب الرياض</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-300 hover:text-white">الرئيسية</a></li>
+                        <li><a href="menu.html" class="text-gray-300 hover:text-white">القائمة</a></li>
+                        <li><a href="reservation.html" class="text-gray-300 hover:text-white">الحجز</a></li>
+                        <li><a href="contact.html" class="text-gray-300 hover:text-white">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">تواصل معنا</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><i class="fas fa-phone ml-2"></i>+966 50 123 4567</li>
+                        <li><i class="fas fa-envelope ml-2"></i>info@romarestaurant.sa</li>
+                        <li><i class="fas fa-map-marker-alt ml-2"></i>شارع الملك فهد، الرياض</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">تابعنا على</h4>
+                    <div class="flex space-x-reverse space-x-4">
+                        <a href="#" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="bg-pink-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-pink-700 transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="bg-blue-400 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-700 transition">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-300">&copy; 2024 مطعم روما الإيطالي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/flatpickr"></script>
+    <script src="https://unpkg.com/flatpickr/dist/l10n/ar.js"></script>
+    <script src="translations.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/reservation-system.js"></script>
+</body>
+</html>

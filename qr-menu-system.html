@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام القائمة الرقمية عبر QR Code - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .qr-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .qr-header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .qr-header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .qr-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .qr-content {
+            padding: 2rem;
+        }
+        
+        .qr-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .qr-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #dc2626;
+        }
+        
+        .qr-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+        
+        .qr-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .qr-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .qr-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .qr-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #dc2626;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .qr-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .qr-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .qr-btn.primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .qr-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .qr-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .qr-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #dc2626;
+        }
+        
+        .table-qr-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .section-btn.primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .section-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .section-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .section-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #dc2626;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .table-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .table-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .table-number {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .table-qr {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .table-qr img {
+            width: 140px;
+            height: 140px;
+        }
+        
+        .table-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .table-status.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .table-status.inactive {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .table-status.maintenance {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .table-action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .table-action-btn.edit {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .table-action-btn.edit:hover {
+            background: #2563eb;
+        }
+        
+        .table-action-btn.download {
+            background: #10b981;
+            color: white;
+        }
+        
+        .table-action-btn.download:hover {
+            background: #059669;
+        }
+        
+        .table-action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .table-action-btn.delete:hover {
+            background: #dc2626;
+        }
+        
+        .menu-preview-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .preview-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .preview-card:hover {
+            border-color: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .preview-header {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .preview-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .preview-subtitle {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        .preview-content {
+            padding: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .menu-category {
+            margin-bottom: 1.5rem;
+        }
+        
+        .category-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #dc2626;
+        }
+        
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            color: white;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .item-description {
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+        
+        .item-price {
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+        
+        .analytics-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .analytics-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .analytics-change.positive {
+            background: #10b981;
+            color: white;
+        }
+        
+        .analytics-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #334155;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #dc2626;
+        }
+        
+        .qr-code-display {
+            width: 200px;
+            height: 200px;
+            margin: 1rem auto;
+            background: white;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-header h1 {
+                font-size: 2rem;
+            }
+            
+            .qr-content {
+                padding: 1rem;
+            }
+            
+            .qr-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .preview-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="qr-container">
+        <!-- Header -->
+        <header class="qr-header">
+            <h1>نظام القائمة الرقمية عبر QR Code</h1>
+            <p>إدارة وتخصيص قوائم الطاولات الرقمية</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="qr-content">
+            <!-- QR Dashboard -->
+            <div class="qr-dashboard">
+                <!-- QR Code Generation -->
+                <div class="qr-card">
+                    <div class="qr-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3 class="qr-title">توليد QR Code</h3>
+                    <p class="qr-description">
+                        إنشاء أكواد QR ديناميكية للطاولات مع تتبع وتحليلات
+                    </p>
+                    <div class="qr-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">طاولة نشطة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">156</div>
+                            <div class="stat-label">مسح اليوم</div>
+                        </div>
+                    </div>
+                    <div class="qr-actions">
+                        <button class="qr-btn primary" onclick="qrSystem.generateQRCode()">
+                            إنشاء QR جديد
+                        </button>
+                        <button class="qr-btn secondary" onclick="qrSystem.batchGenerate()">
+                            إنشاء دفعة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menu Management -->
+                <div class="qr-card">
+                    <div class="qr-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="qr-title">إدارة القوائم</h3>
+                    <p class="qr-description">
+                        تخصيص القوائم الرقمية لكل طاولة أو فئة
+                    </p>
+                    <div class="qr-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">قوائم نشطة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">45</div>
+                            <div class="stat-label">صنف إجمالي</div>
+                        </div>
+                    </div>
+                    <div class="qr-actions">
+                        <button class="qr-btn primary" onclick="qrSystem.manageMenus()">
+                            إدارة القوائم
+                        </button>
+                        <button class="qr-btn secondary" onclick="qrSystem.previewMenu()">
+                            معاينة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div class="qr-card">
+                    <div class="qr-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="qr-title">التحليلات</h3>
+                    <p class="qr-description">
+                        تتبع استخدام القوائم وتفاعل العملاء
+                    </p>
+                    <div class="qr-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">معدل التفاعل</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">4.5</div>
+                            <div class="stat-label">متوسط التقييم</div>
+                        </div>
+                    </div>
+                    <div class="qr-actions">
+                        <button class="qr-btn primary" onclick="qrSystem.viewAnalytics()">
+                            عرض التحليلات
+                        </button>
+                        <button class="qr-btn secondary" onclick="qrSystem.exportData()">
+                            تصدير البيانات
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables QR Management -->
+            <div class="table-qr-section">
+                <div class="section-header">
+                    <h2 class="section-title">إدارة QR Codes الطاولات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="qrSystem.refreshTables()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="qrSystem.addTable()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة طاولة
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tables-grid" id="tablesGrid">
+                    <!-- Tables will be populated here -->
+                </div>
+            </div>
+
+            <!-- Menu Preview -->
+            <div class="menu-preview-section">
+                <div class="section-header">
+                    <h2 class="section-title">معاينة القائمة الرقمية</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="qrSystem.customizeMenu()">
+                            <i class="fas fa-palette ml-1"></i>
+                            تخصيص
+                        </button>
+                        <button class="section-btn primary" onclick="qrSystem.testMenu()">
+                            <i class="fas fa-mobile-alt ml-1"></i>
+                            اختبار على الجوال
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="preview-container" id="previewContainer">
+                    <!-- Menu previews will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2 class="section-title">لوحة التحليلات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="qrSystem.refreshAnalytics()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="qrSystem.generateReport()">
+                            <i class="fas fa-file-alt ml-1"></i>
+                            تقرير
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid" id="analyticsGrid">
+                    <!-- Analytics cards will be populated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Table Modal -->
+    <div id="addTableModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة طاولة جديدة</h3>
+                <button class="modal-close" onclick="qrSystem.closeModal('addTableModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">رقم الطاولة</label>
+                <input type="text" class="form-input" id="tableNumber" placeholder="مثال: 1">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">سعة الطاولة</label>
+                <select class="form-select" id="tableCapacity">
+                    <option value="2">2 أشخاص</option>
+                    <option value="4">4 أشخاص</option>
+                    <option value="6">6 أشخاص</option>
+                    <option value="8">8 أشخاص</option>
+                    <option value="10">10 أشخاص</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">نوع القائمة</label>
+                <select class="form-select" id="menuType">
+                    <option value="full">القائمة الكاملة</option>
+                    <option value="breakfast">الإفطار</option>
+                    <option value="lunch">الغداء</option>
+                    <option value="dinner">العشاء</option>
+                    <option value="drinks">المشروبات</option>
+                    <option value="desserts">الحلويات</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ملاحظات</label>
+                <textarea class="form-input" id="tableNotes" rows="3" placeholder="ملاحظات إضافية..."></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button class="form-btn secondary" onclick="qrSystem.closeModal('addTableModal')">
+                    إلغاء
+                </button>
+                <button class="form-btn primary" onclick="qrSystem.saveTable()">
+                    حفظ الطاولة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Preview Modal -->
+    <div id="qrPreviewModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">معاينة QR Code</h3>
+                <button class="modal-close" onclick="qrSystem.closeModal('qrPreviewModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="alert info">
+                <i class="fas fa-info-circle ml-2"></i>
+                هذا هو QR Code للطاولة المحددة. يمكن للعملاء مسحه للوصول إلى القائمة الرقمية.
+            </div>
+            
+            <div class="qr-code-display" id="qrCodeDisplay">
+                <!-- QR code will be generated here -->
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">رابط القائمة</label>
+                <input type="text" class="form-input" id="menuUrl" readonly>
+            </div>
+            
+            <div class="form-actions">
+                <button class="form-btn secondary" onclick="qrSystem.copyLink()">
+                    <i class="fas fa-copy ml-1"></i>
+                    نسخ الرابط
+                </button>
+                <button class="form-btn primary" onclick="qrSystem.downloadQR()">
+                    <i class="fas fa-download ml-1"></i>
+                    تحميل QR
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/qr-menu-system.js"></script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الطاولات وخطة الطابق - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .floor-plan-container {
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+            border-radius: 1rem;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+        }
+        
+        .floor-plan {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table-item {
+            position: absolute;
+            background: white;
+            border: 3px solid #e5e7eb;
+            border-radius: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: move;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+        
+        .table-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.1);
+            z-index: 100;
+        }
+        
+        .table-item.round {
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .table-item.square {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .table-item.rectangle {
+            width: 120px;
+            height: 80px;
+        }
+        
+        .table-item.occupied {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-color: #f59e0b;
+        }
+        
+        .table-item.reserved {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            border-color: #3b82f6;
+        }
+        
+        .table-item.available {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-color: #10b981;
+        }
+        
+        .table-item.cleaning {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            border-color: #6b7280;
+        }
+        
+        .table-number {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .table-capacity {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+        
+        .table-status {
+            font-size: 0.625rem;
+            font-weight: bold;
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+        }
+        
+        .table-status.occupied {
+            color: #d97706;
+        }
+        
+        .table-status.reserved {
+            color: #2563eb;
+        }
+        
+        .table-status.available {
+            color: #059669;
+        }
+        
+        .table-status.cleaning {
+            color: #4b5563;
+        }
+        
+        .table-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: bold;
+        }
+        
+        .zone-indicator {
+            position: absolute;
+            background: rgba(124, 58, 237, 0.1);
+            border: 2px dashed #7c3aed;
+            border-radius: 0.75rem;
+            pointer-events: none;
+        }
+        
+        .zone-label {
+            position: absolute;
+            top: -12px;
+            right: 12px;
+            background: #7c3aed;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .control-panel {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-right: 4px solid #e5e7eb;
+        }
+        
+        .table-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .table-card.occupied {
+            border-right-color: #f59e0b;
+        }
+        
+        .table-card.reserved {
+            border-right-color: #3b82f6;
+        }
+        
+        .table-card.available {
+            border-right-color: #10b981;
+        }
+        
+        .table-card.cleaning {
+            border-right-color: #6b7280;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .stats-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .drop-zone {
+            border: 3px dashed #7c3aed;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(124, 58, 237, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: #6d28d9;
+        }
+        
+        .resize-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #7c3aed;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: nwse-resize;
+        }
+        
+        .resize-handle.se {
+            bottom: -6px;
+            left: -6px;
+        }
+        
+        .resize-handle.sw {
+            bottom: -6px;
+            right: -6px;
+        }
+        
+        .resize-handle.ne {
+            top: -6px;
+            right: -6px;
+        }
+        
+        .resize-handle.nw {
+            top: -6px;
+            left: -6px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 1rem 0;
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        .timeline-time {
+            width: 80px;
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            background: white;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-right: 1rem;
+        }
+        
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #7c3aed;
+            margin-right: 0.5rem;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-6">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-th-large text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">إدارة الطاولات وخطة الطابق</h1>
+                        <p class="text-purple-200">إدارة حجوزات وتوزيع الطاولات</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="tableManagement.showAddTableModal()" class="action-btn">
+                        <i class="fas fa-plus ml-2"></i>
+                        إضافة طاولة
+                    </button>
+                    <button onclick="tableManagement.showZoneModal()" class="secondary-btn">
+                        <i class="fas fa-map ml-2"></i>
+                        إدارة المناطق
+                    </button>
+                    <button onclick="tableManagement.toggleEditMode()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-edit ml-2"></i>
+                        <span id="editModeText">وضع التحرير</span>
+                    </button>
+                    <button onclick="tableManagement.refreshData()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sync ml-2"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <div class="stats-card">
+                <i class="fas fa-th text-2xl text-gray-600 mb-2"></i>
+                <div class="stats-value" id="totalTables">0</div>
+                <div class="stats-label">إجمالي الطاولات</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-users text-2xl text-yellow-600 mb-2"></i>
+                <div class="stats-value" id="occupiedTables">0</div>
+                <div class="stats-label">طاولات محجوزة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-clock text-2xl text-blue-600 mb-2"></i>
+                <div class="stats-value" id="reservedTables">0</div>
+                <div class="stats-label">طاولات محجوزة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-check-circle text-2xl text-green-600 mb-2"></i>
+                <div class="stats-value" id="availableTables">0</div>
+                <div class="stats-label">طاولات متاحة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-broom text-2xl text-gray-600 mb-2"></i>
+                <div class="stats-value" id="cleaningTables">0</div>
+                <div class="stats-label">قيد التنظيف</div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2">
+                    <button class="filter-chip active" onclick="tableManagement.filterTables('all')">الكل</button>
+                    <button class="filter-chip" onclick="tableManagement.filterTables('available')">متاحة</button>
+                    <button class="filter-chip" onclick="tableManagement.filterTables('occupied')">محجوزة</button>
+                    <button class="filter-chip" onclick="tableManagement.filterTables('reserved')">محجوزة</button>
+                    <button class="filter-chip" onclick="tableManagement.filterTables('cleaning')">قيد التنظيف</button>
+                </div>
+                <div class="flex gap-2">
+                    <select class="form-select" onchange="tableManagement.filterByZone(this.value)">
+                        <option value="">جميع المناطق</option>
+                        <option value="indoor">داخل</option>
+                        <option value="outdoor">خارج</option>
+                        <option value="vip">VIP</option>
+                        <option value="private">خاص</option>
+                    </select>
+                    <select class="form-select" onchange="tableManagement.filterByCapacity(this.value)">
+                        <option value="">جميع السعات</option>
+                        <option value="2">2 أشخاص</option>
+                        <option value="4">4 أشخاص</option>
+                        <option value="6">6 أشخاص</option>
+                        <option value="8">8+ أشخاص</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Floor Plan -->
+            <div class="lg:col-span-2">
+                <div class="floor-plan-container">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">
+                            <i class="fas fa-map text-purple-600 ml-2"></i>
+                            خطة الطابق
+                        </h2>
+                        <div class="flex gap-2">
+                            <button onclick="tableManagement.zoomIn()" class="secondary-btn px-3 py-1">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button onclick="tableManagement.zoomOut()" class="secondary-btn px-3 py-1">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <button onclick="tableManagement.resetView()" class="secondary-btn px-3 py-1">
+                                <i class="fas fa-compress"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="floor-plan" id="floorPlan">
+                        <!-- Floor plan content will be rendered here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table List & Details -->
+            <div class="lg:col-span-1">
+                <!-- Table List -->
+                <div class="bg-white rounded-lg p-4 mb-6">
+                    <h3 class="text-lg font-bold mb-4">قائمة الطاولات</h3>
+                    <div id="tablesList" class="space-y-2 max-h-96 overflow-y-auto">
+                        <!-- Table list will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-lg p-4 mb-6">
+                    <h3 class="text-lg font-bold mb-4">إجراءات سريعة</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="tableManagement.quickAssign()" class="action-btn text-sm">
+                            <i class="fas fa-user-plus ml-1"></i>
+                            تعيين سريع
+                        </button>
+                        <button onclick="tableManagement.quickReserve()" class="action-btn text-sm">
+                            <i class="fas fa-calendar-plus ml-1"></i>
+                            حجز سريع
+                        </button>
+                        <button onclick="tableManagement.mergeTables()" class="action-btn text-sm">
+                            <i class="fas fa-object-group ml-1"></i>
+                            دمج طاولات
+                        </button>
+                        <button onclick="tableManagement.splitTable()" class="action-btn text-sm">
+                            <i class="fas fa-object-ungroup ml-1"></i>
+                            تقسيم طاولة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Today's Reservations -->
+                <div class="bg-white rounded-lg p-4">
+                    <h3 class="text-lg font-bold mb-4">حجوزات اليوم</h3>
+                    <div id="reservationsList" class="space-y-2 max-h-64 overflow-y-auto">
+                        <!-- Reservations will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Timeline -->
+        <div class="mt-8 bg-white rounded-lg p-6">
+            <h3 class="text-lg font-bold mb-4">الجدول الزمني للطاولات</h3>
+            <div id="tableTimeline" class="timeline">
+                <!-- Timeline will be populated here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Table Modal -->
+    <div id="addTableModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إضافة طاولة جديدة</h3>
+                <button onclick="tableManagement.closeModal('addTableModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="addTableForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">رقم الطاولة</label>
+                        <input type="number" name="number" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">السعة</label>
+                        <select name="capacity" class="form-select" required>
+                            <option value="2">2 أشخاص</option>
+                            <option value="4">4 أشخاص</option>
+                            <option value="6">6 أشخاص</option>
+                            <option value="8">8 أشخاص</option>
+                            <option value="10">10 أشخاص</option>
+                            <option value="12">12 شخص</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">الشكل</label>
+                        <select name="shape" class="form-select" required>
+                            <option value="round">دائرية</option>
+                            <option value="square">مربعة</option>
+                            <option value="rectangle">مستطيلة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المنطقة</label>
+                        <select name="zone" class="form-select" required>
+                            <option value="indoor">داخل</option>
+                            <option value="outdoor">خارج</option>
+                            <option value="vip">VIP</option>
+                            <option value="private">خاص</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">الموقع X</label>
+                        <input type="number" name="positionX" class="form-input" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الموقع Y</label>
+                        <input type="number" name="positionY" class="form-input" value="0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea name="notes" class="form-input" rows="3" placeholder="أي ملاحظات خاصة بالطاولة"></textarea>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 action-btn">
+                        إضافة طاولة
+                    </button>
+                    <button type="button" onclick="tableManagement.closeModal('addTableModal')" class="flex-1 secondary-btn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Zone Management Modal -->
+    <div id="zoneModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إدارة المناطق</h3>
+                <button onclick="tableManagement.closeModal('zoneModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <h4 class="font-bold">المناطق الحالية</h4>
+                    <button onclick="tableManagement.addZone()" class="action-btn text-sm">
+                        <i class="fas fa-plus ml-1"></i>
+                        إضافة منطقة
+                    </button>
+                </div>
+                
+                <div id="zonesList" class="space-y-2">
+                    <!-- Zones will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Details Modal -->
+    <div id="tableDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تفاصيل الطاولة</h3>
+                <button onclick="tableManagement.closeModal('tableDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="tableDetailsContent">
+                <!-- Table details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/table-management.js"></script>
+</body>
+</html>

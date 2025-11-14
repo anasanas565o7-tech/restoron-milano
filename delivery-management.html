@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة التوصيل - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .delivery-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-right: 4px solid #e5e7eb;
+        }
+        
+        .delivery-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .delivery-card.pending {
+            border-right-color: #f59e0b;
+        }
+        
+        .delivery-card.preparing {
+            border-right-color: #3b82f6;
+        }
+        
+        .delivery-card.ready {
+            border-right-color: #8b5cf6;
+        }
+        
+        .delivery-card.delivering {
+            border-right-color: #06b6d4;
+        }
+        
+        .delivery-card.completed {
+            border-right-color: #10b981;
+        }
+        
+        .delivery-card.cancelled {
+            border-right-color: #ef4444;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .status-preparing {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-ready {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+        
+        .status-delivering {
+            background: #cffafe;
+            color: #0891b2;
+        }
+        
+        .status-completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .status-cancelled {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .driver-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .driver-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .driver-card.selected {
+            border: 2px solid #7c3aed;
+            background: #ede9fe;
+        }
+        
+        .driver-card.busy {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .driver-avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        .priority-indicator {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+        
+        .priority-high {
+            background: #ef4444;
+            animation: pulse 2s infinite;
+        }
+        
+        .priority-medium {
+            background: #f59e0b;
+        }
+        
+        .priority-low {
+            background: #10b981;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .map-container {
+            background: #f3f4f6;
+            border-radius: 0.75rem;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .route-line {
+            stroke: #7c3aed;
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 5, 5;
+            animation: dash 20s linear infinite;
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -100;
+            }
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        
+        .stats-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-right: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-right: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -0.5rem;
+            top: 0.5rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: #7c3aed;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #e5e7eb;
+        }
+        
+        .timeline-item.completed::before {
+            background: #10b981;
+        }
+        
+        .timeline-item.active::before {
+            background: #3b82f6;
+            animation: pulse 2s infinite;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .action-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .success-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .success-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .warning-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .warning-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        
+        .danger-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .danger-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .filter-chip {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+        
+        .filter-chip:hover {
+            border-color: #7c3aed;
+        }
+        
+        .filter-chip.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-right: 3rem;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+        
+        .delivery-time {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .route-info {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .route-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .route-step i {
+            color: #10b981;
+            margin-left: 0.5rem;
+        }
+        
+        .rating-stars {
+            color: #fbbf24;
+        }
+        
+        .performance-indicator {
+            width: 100%;
+            height: 0.5rem;
+            background: #e5e7eb;
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+        
+        .performance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-4 sticky top-0 z-50">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-truck text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">إدارة التوصيل</h1>
+                        <p class="text-purple-200 text-sm">تتبع وإدارة عمليات التوصيل</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="deliverySystem.refreshData()" class="text-white">
+                        <i class="fas fa-sync-alt text-xl"></i>
+                    </button>
+                    <button onclick="deliverySystem.showNotifications()" class="relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">5</span>
+                    </button>
+                    <button onclick="deliverySystem.showSettings()" class="text-white">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="stats-card">
+                <i class="fas fa-motorcycle text-blue-600 text-2xl mb-2"></i>
+                <div class="stats-value">8</div>
+                <div class="stats-label">السائقون النشطون</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-box text-purple-600 text-2xl mb-2"></i>
+                <div class="stats-value">24</div>
+                <div class="stats-label">الطلبات الجارية</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-clock text-yellow-600 text-2xl mb-2"></i>
+                <div class="stats-value">28</div>
+                <div class="stats-label">متوسط وقت التوصيل (دقيقة)</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-check-circle text-green-600 text-2xl mb-2"></i>
+                <div class="stats-value">94%</div>
+                <div class="stats-label">معدل التوصيل في الوقت</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="flex border-b overflow-x-auto">
+                <button class="tab-button active" onclick="deliverySystem.switchTab('orders')">الطلبات</button>
+                <button class="tab-button" onclick="deliverySystem.switchTab('drivers')">السائقون</button>
+                <button class="tab-button" onclick="deliverySystem.switchTab('map')">الخريطة</button>
+                <button class="tab-button" onclick="deliverySystem.switchTab('analytics')">التحليلات</button>
+                <button class="tab-button" onclick="deliverySystem.switchTab('settings')">الإعدادات</button>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="ordersTab" class="tab-content active p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">طلبات التوصيل</h3>
+                    <div class="flex gap-3">
+                        <div class="search-box">
+                            <input type="text" placeholder="البحث عن طلب..." class="form-input pr-10" onkeyup="deliverySystem.searchOrders(this.value)">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <select class="form-select" onchange="deliverySystem.filterOrders(this.value)">
+                            <option value="all">جميع الحالات</option>
+                            <option value="pending">في الانتظار</option>
+                            <option value="preparing">قيد التحضير</option>
+                            <option value="ready">جاهز للتوصيل</option>
+                            <option value="delivering">قيد التوصيل</option>
+                            <option value="completed">تم التوصيل</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filter Chips -->
+                <div class="flex gap-2 mb-4 overflow-x-auto">
+                    <button class="filter-chip active" onclick="deliverySystem.setPriorityFilter('all')">جميع الأولويات</button>
+                    <button class="filter-chip" onclick="deliverySystem.setPriorityFilter('high')">أولوية عالية</button>
+                    <button class="filter-chip" onclick="deliverySystem.setPriorityFilter('medium')">أولوية متوسطة</button>
+                    <button class="filter-chip" onclick="deliverySystem.setPriorityFilter('low')">أولوية منخفضة</button>
+                </div>
+
+                <!-- Orders List -->
+                <div id="ordersList" class="space-y-4">
+                    <!-- Pending Order -->
+                    <div class="delivery-card pending" onclick="deliverySystem.showOrderDetails(1)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-start">
+                                <div class="ml-3">
+                                    <div class="flex items-center">
+                                        <h4 class="font-bold">طلب #1234</h4>
+                                        <span class="priority-indicator priority-high"></span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">أحمد محمد</p>
+                                    <p class="text-sm text-gray-500">0501234567</p>
+                                </div>
+                            </div>
+                            <span class="status-badge status-pending">في الانتظار</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                            <div>
+                                <p class="text-sm text-gray-500">العنوان</p>
+                                <p class="font-medium">الرياض، حي النخيل، شارع الملك فهد 123</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">الوقت المتوقع</p>
+                                <p class="font-medium">30-45 دقيقة</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">القيمة</p>
+                                <p class="font-medium">125 ر.س</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-clock ml-1"></i>
+                                تم الاستلام: 5 دقائق مضت
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="action-btn text-sm" onclick="event.stopPropagation(); deliverySystem.assignDriver(1)">
+                                    تعيين سائق
+                                </button>
+                                <button class="secondary-btn text-sm" onclick="event.stopPropagation(); deliverySystem.viewOrder(1)">
+                                    تفاصيل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preparing Order -->
+                    <div class="delivery-card preparing" onclick="deliverySystem.showOrderDetails(2)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-start">
+                                <div class="ml-3">
+                                    <div class="flex items-center">
+                                        <h4 class="font-bold">طلب #1235</h4>
+                                        <span class="priority-indicator priority-medium"></span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">فهد سعود</p>
+                                    <p class="text-sm text-gray-500">0509876543</p>
+                                </div>
+                            </div>
+                            <span class="status-badge status-preparing">قيد التحضير</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                            <div>
+                                <p class="text-sm text-gray-500">العنوان</p>
+                                <p class="font-medium">الرياض، حي العليا، شارع طارق بن زياد 456</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">الوقت المتوقع</p>
+                                <p class="font-medium">20-30 دقيقة</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">القيمة</p>
+                                <p class="font-medium">85 ر.س</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-utensils ml-1"></i>
+                                بدأ التحضير: 10 دقائق مضت
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="success-btn text-sm" onclick="event.stopPropagation(); deliverySystem.markAsReady(2)">
+                                    جاهز للتوصيل
+                                </button>
+                                <button class="secondary-btn text-sm" onclick="event.stopPropagation(); deliverySystem.viewOrder(2)">
+                                    تفاصيل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ready Order -->
+                    <div class="delivery-card ready" onclick="deliverySystem.showOrderDetails(3)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-start">
+                                <div class="ml-3">
+                                    <div class="flex items-center">
+                                        <h4 class="font-bold">طلب #1236</h4>
+                                        <span class="priority-indicator priority-low"></span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">خالد العمر</p>
+                                    <p class="text-sm text-gray-500">0505551234</p>
+                                </div>
+                            </div>
+                            <span class="status-badge status-ready">جاهز للتوصيل</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                            <div>
+                                <p class="text-sm text-gray-500">العنوان</p>
+                                <p class="font-medium">الرياض، حي الروضة، شارع الأمير محمد 789</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">الوقت المتوقع</p>
+                                <p class="font-medium">15-25 دقيقة</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">القيمة</p>
+                                <p class="font-medium">200 ر.س</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-check-circle ml-1"></i>
+                                جاهز: 5 دقائق مضت
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="action-btn text-sm" onclick="event.stopPropagation(); deliverySystem.startDelivery(3)">
+                                    بدء التوصيل
+                                </button>
+                                <button class="secondary-btn text-sm" onclick="event.stopPropagation(); deliverySystem.viewOrder(3)">
+                                    تفاصيل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delivering Order -->
+                    <div class="delivery-card delivering" onclick="deliverySystem.showOrderDetails(4)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-start">
+                                <div class="ml-3">
+                                    <div class="flex items-center">
+                                        <h4 class="font-bold">طلب #1237</h4>
+                                        <span class="priority-indicator priority-medium"></span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">ناصر أحمد</p>
+                                    <p class="text-sm text-gray-500">0507778899</p>
+                                </div>
+                            </div>
+                            <span class="status-badge status-delivering">قيد التوصيل</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                            <div>
+                                <p class="text-sm text-gray-500">العنوان</p>
+                                <p class="font-medium">الرياض، حي الشفا، شارع العليا 321</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">السائق</p>
+                                <p class="font-medium">محمد عبدالله</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">الوقت المتبقي</p>
+                                <p class="font-medium">10 دقائق</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-motorcycle ml-1"></i>
+                                بدأ التوصيل: 15 دقيقة مضت
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="success-btn text-sm" onclick="event.stopPropagation(); deliverySystem.completeDelivery(4)">
+                                    تم التوصيل
+                                </button>
+                                <button class="secondary-btn text-sm" onclick="event.stopPropagation(); deliverySystem.trackDelivery(4)">
+                                    تتبع
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-center mt-6">
+                    <nav class="flex gap-2">
+                        <button class="px-3 py-2 rounded-lg border hover:bg-gray-50">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="px-3 py-2 rounded-lg bg-purple-600 text-white">1</button>
+                        <button class="px-3 py-2 rounded-lg border hover:bg-gray-50">2</button>
+                        <button class="px-3 py-2 rounded-lg border hover:bg-gray-50">3</button>
+                        <button class="px-3 py-2 rounded-lg border hover:bg-gray-50">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Drivers Tab -->
+            <div id="driversTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">السائقون</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="deliverySystem.addDriver()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة سائق
+                        </button>
+                        <select class="form-select" onchange="deliverySystem.filterDrivers(this.value)">
+                            <option value="all">جميع السائقين</option>
+                            <option value="available">متاح</option>
+                            <option value="busy">مشغول</option>
+                            <option value="offline">غير متصل</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Drivers Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="driversList">
+                    <!-- Available Driver -->
+                    <div class="driver-card" onclick="deliverySystem.selectDriver(1)">
+                        <div class="flex items-center mb-3">
+                            <div class="driver-avatar ml-3">مأ</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold">محمد أحمد</h4>
+                                <p class="text-sm text-gray-600">سائق #001</p>
+                            </div>
+                            <span class="status-badge status-completed">متاح</span>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">الهاتف:</span>
+                                <span>0501234567</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">الطلبات اليوم:</span>
+                                <span>12</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">متوسط التوصيل:</span>
+                                <span>25 دقيقة</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-500">الأداء:</span>
+                                <span>95%</span>
+                            </div>
+                            <div class="performance-indicator">
+                                <div class="performance-fill" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-3">
+                            <div class="rating-stars text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <span class="text-gray-600 mr-1">4.8</span>
+                            </div>
+                            <button class="action-btn text-sm" onclick="event.stopPropagation(); deliverySystem.assignOrder(1)">
+                                تعيين طلب
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Busy Driver -->
+                    <div class="driver-card busy" onclick="deliverySystem.selectDriver(2)">
+                        <div class="flex items-center mb-3">
+                            <div class="driver-avatar ml-3">عس</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold">عبدالله سعود</h4>
+                                <p class="text-sm text-gray-600">سائق #002</p>
+                            </div>
+                            <span class="status-badge status-delivering">مشغول</span>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">الهاتف:</span>
+                                <span>0509876543</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">الطلبات اليوم:</span>
+                                <span>8</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">متوسط التوصيل:</span>
+                                <span>30 دقيقة</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-500">الأداء:</span>
+                                <span>88%</span>
+                            </div>
+                            <div class="performance-indicator">
+                                <div class="performance-fill" style="width: 88%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-3">
+                            <div class="rating-stars text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                                <span class="text-gray-600 mr-1">4.2</span>
+                            </div>
+                            <button class="secondary-btn text-sm" disabled>
+                                مشغول
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Offline Driver -->
+                    <div class="driver-card" onclick="deliverySystem.selectDriver(3)">
+                        <div class="flex items-center mb-3">
+                            <div class="driver-avatar ml-3 bg-gray-400">خع</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold">خالد العمر</h4>
+                                <p class="text-sm text-gray-600">سائق #003</p>
+                            </div>
+                            <span class="status-badge status-cancelled">غير متصل</span>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">الهاتف:</span>
+                                <span>0505551234</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">الطلبات اليوم:</span>
+                                <span>0</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">متوسط التوصيل:</span>
+                                <span>--</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-500">الأداء:</span>
+                                <span>92%</span>
+                            </div>
+                            <div class="performance-indicator">
+                                <div class="performance-fill" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-3">
+                            <div class="rating-stars text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <span class="text-gray-600 mr-1">4.9</span>
+                            </div>
+                            <button class="secondary-btn text-sm" disabled>
+                                غير متصل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Tab -->
+            <div id="mapTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">خريطة التوصيل المباشر</h3>
+                    <div class="flex gap-3">
+                        <button class="secondary-btn" onclick="deliverySystem.centerMap()">
+                            <i class="fas fa-crosshairs ml-1"></i>
+                            توسيط الخريطة
+                        </button>
+                        <button class="secondary-btn" onclick="deliverySystem.toggleHeatmap()">
+                            <i class="fas fa-fire ml-1"></i>
+                            خريطة الحرارة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Map Container -->
+                <div class="map-container">
+                    <svg width="100%" height="100%" viewBox="0 0 800 400">
+                        <!-- Mock map elements -->
+                        <rect width="800" height="400" fill="#f3f4f6"/>
+                        
+                        <!-- Roads -->
+                        <line x1="100" y1="200" x2="700" y2="200" stroke="#d1d5db" stroke-width="2"/>
+                        <line x1="400" y1="50" x2="400" y2="350" stroke="#d1d5db" stroke-width="2"/>
+                        <line x1="200" y1="100" x2="600" y2="300" stroke="#d1d5db" stroke-width="2"/>
+                        
+                        <!-- Restaurant Location -->
+                        <circle cx="400" cy="200" r="8" fill="#7c3aed"/>
+                        <text x="400" y="190" text-anchor="middle" fill="#7c3aed" font-weight="bold">المطعم</text>
+                        
+                        <!-- Delivery Routes -->
+                        <path d="M 400 200 Q 300 150 200 100" class="route-line"/>
+                        <path d="M 400 200 Q 500 250 600 300" class="route-line"/>
+                        <path d="M 400 200 Q 450 100 550 50" class="route-line"/>
+                        
+                        <!-- Driver Locations -->
+                        <circle cx="200" cy="100" r="6" fill="#10b981"/>
+                        <text x="200" y="90" text-anchor="middle" fill="#10b981" font-size="12">سائق 1</text>
+                        
+                        <circle cx="600" cy="300" r="6" fill="#3b82f6"/>
+                        <text x="600" y="290" text-anchor="middle" fill="#3b82f6" font-size="12">سائق 2</text>
+                        
+                        <circle cx="550" cy="50" r="6" fill="#f59e0b"/>
+                        <text x="550" y="40" text-anchor="middle" fill="#f59e0b" font-size="12">سائق 3</text>
+                        
+                        <!-- Customer Locations -->
+                        <circle cx="150" cy="80" r="5" fill="#ef4444"/>
+                        <circle cx="650" cy="320" r="5" fill="#ef4444"/>
+                        <circle cx="580" cy="30" r="5" fill="#ef4444"/>
+                    </svg>
+                </div>
+
+                <!-- Route Info -->
+                <div class="route-info">
+                    <h4 class="font-bold mb-3">معلومات الطرق</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="route-step">
+                            <i class="fas fa-route"></i>
+                            <span>الطريق 1: الرياض - النخيل (5.2 كم)</span>
+                        </div>
+                        <div class="route-step">
+                            <i class="fas fa-route"></i>
+                            <span>الطريق 2: الرياض - العليا (3.8 كم)</span>
+                        </div>
+                        <div class="route-step">
+                            <i class="fas fa-route"></i>
+                            <span>الطريق 3: الرياض - الروضة (6.1 كم)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="tab-content p-6">
+                <h3 class="text-xl font-bold mb-4">تحليلات التوصيل</h3>
+                
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Delivery Performance Chart -->
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">أداء التوصيل</h4>
+                        <canvas id="deliveryPerformanceChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <!-- Driver Performance Chart -->
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">أداء السائقين</h4>
+                        <canvas id="driverPerformanceChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <!-- Delivery Times Chart -->
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">أوقات التوصيل</h4>
+                        <canvas id="deliveryTimesChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <!-- Order Distribution Chart -->
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">توزيع الطلبات</h4>
+                        <canvas id="orderDistributionChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content p-6">
+                <h3 class="text-xl font-bold mb-4">إعدادات التوصيل</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Delivery Settings -->
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">إعدادات التوصيل العامة</h4>
+                        <div class="space-y-4">
+                            <div class="form-group">
+                                <label class="form-label">رسوم التوصيل الأساسية</label>
+                                <input type="number" class="form-input" value="15" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الحد الأدنى للطلب للتوصيل</label>
+                                <input type="number" class="form-input" value="30" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">متوسط وقت التوصيل (دقيقة)</label>
+                                <input type="number" class="form-input" value="30" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">نطاق التوصيل (كم)</label>
+                                <input type="number" class="form-input" value="10" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Driver Settings -->
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-bold mb-3">إعدادات السائقين</h4>
+                        <div class="space-y-4">
+                            <div class="form-group">
+                                <label class="form-label">الحد الأقصى للطلبات للسائق</label>
+                                <input type="number" class="form-input" value="15" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">نسبة السائق من رسوم التوصيل</label>
+                                <input type="number" class="form-input" value="70" min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الحد الأدنى للتقييم</label>
+                                <input type="number" class="form-input" value="4.0" min="0" max="5" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">مدة الإجازة القصوى (يوم)</label>
+                                <input type="number" class="form-input" value="7" min="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end mt-6">
+                    <button class="action-btn" onclick="deliverySystem.saveSettings()">
+                        <i class="fas fa-save ml-1"></i>
+                        حفظ الإعدادات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Order Details Modal -->
+    <div id="orderDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تفاصيل الطلب</h3>
+                <button onclick="deliverySystem.closeModal('orderDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="orderDetailsContent">
+                <!-- Content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Driver Modal -->
+    <div id="assignDriverModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تعيين سائق</h3>
+                <button onclick="deliverySystem.closeModal('assignDriverModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="assignDriverContent">
+                <!-- Content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div id="addDriverModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إضافة سائق جديد</h3>
+                <button onclick="deliverySystem.closeModal('addDriverModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="addDriverForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">الاسم الكامل</label>
+                        <input type="text" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رقم الهوية</label>
+                        <input type="text" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رقم الهاتف</label>
+                        <input type="tel" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رخصة القيادة</label>
+                        <input type="text" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المركبة</label>
+                        <input type="text" class="form-input" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">العنوان</label>
+                    <textarea class="form-textarea" rows="3" required></textarea>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="button" class="flex-1 secondary-btn" onclick="deliverySystem.closeModal('addDriverModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="flex-1 action-btn">
+                        إضافة السائق
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/delivery-management.js"></script>
+</body>
+</html>

@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام توصيات القائمة بالذكاء الاصطناعي - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .ai-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .ai-header {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .ai-header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ai-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ai-content {
+            padding: 2rem;
+        }
+        
+        .ai-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .ai-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #8b5cf6;
+        }
+        
+        .ai-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+        
+        .ai-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .ai-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .ai-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #8b5cf6;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .ai-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .ai-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .ai-btn.primary {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        .ai-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+        
+        .ai-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .ai-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #8b5cf6;
+        }
+        
+        .recommendations-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .section-btn.primary {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        .section-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+        
+        .section-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .section-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #8b5cf6;
+        }
+        
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+        
+        .recommendation-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #8b5cf6;
+            transform: translateY(-2px);
+        }
+        
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .recommendation-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .recommendation-type.personal {
+            background: #10b981;
+            color: white;
+        }
+        
+        .recommendation-type.popular {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .recommendation-type.seasonal {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .recommendation-confidence {
+            display: flex;
+            align-items: center;
+            color: #8b5cf6;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+        
+        .recommendation-content {
+            margin-bottom: 1rem;
+        }
+        
+        .recommendation-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .recommendation-description {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+        
+        .recommendation-reason {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .reason-title {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #8b5cf6;
+            margin-bottom: 0.25rem;
+        }
+        
+        .reason-text {
+            font-size: 0.875rem;
+            color: #cbd5e1;
+        }
+        
+        .recommendation-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .recommendation-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .recommendation-btn.accept {
+            background: #10b981;
+            color: white;
+        }
+        
+        .recommendation-btn.accept:hover {
+            background: #059669;
+        }
+        
+        .recommendation-btn.reject {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .recommendation-btn.reject:hover {
+            background: #dc2626;
+        }
+        
+        .recommendation-btn.details {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .recommendation-btn.details:hover {
+            background: #2563eb;
+        }
+        
+        .ai-models-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .model-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .model-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-2px);
+        }
+        
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .model-name {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .model-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .model-status.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .model-status.training {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .model-status.inactive {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .model-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .model-stat {
+            text-align: center;
+        }
+        
+        .model-stat-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #8b5cf6;
+        }
+        
+        .model-stat-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        .model-progress {
+            margin-bottom: 1rem;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        
+        .progress-title {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        .progress-value {
+            font-size: 0.75rem;
+            color: #8b5cf6;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border-radius: 0.25rem;
+            transition: width 0.3s ease;
+        }
+        
+        .model-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .model-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .model-btn.train {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .model-btn.train:hover {
+            background: #2563eb;
+        }
+        
+        .model-btn.test {
+            background: #10b981;
+            color: white;
+        }
+        
+        .model-btn.test:hover {
+            background: #059669;
+        }
+        
+        .model-btn.configure {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .model-btn.configure:hover {
+            background: #d97706;
+        }
+        
+        .analytics-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .analytics-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .analytics-change.positive {
+            background: #10b981;
+            color: white;
+        }
+        
+        .analytics-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #334155;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            resize: vertical;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #8b5cf6;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        @media (max-width: 768px) {
+            .ai-header h1 {
+                font-size: 2rem;
+            }
+            
+            .ai-content {
+                padding: 1rem;
+            }
+            
+            .ai-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-container">
+        <!-- Header -->
+        <header class="ai-header">
+            <h1>نظام توصيات القائمة بالذكاء الاصطناعي</h1>
+            <p>تحليلات متقدمة وتوصيات شخصية للعملاء</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="ai-content">
+            <!-- AI Dashboard -->
+            <div class="ai-dashboard">
+                <!-- Recommendation Engine -->
+                <div class="ai-card">
+                    <div class="ai-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="ai-title">محرك التوصيات</h3>
+                    <p class="ai-description">
+                        نظام ذكاء اصطناعي متقدم لتقديم توصيات شخصية بناءً على سلوك العملاء
+                    </p>
+                    <div class="ai-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">94%</div>
+                            <div class="stat-label">دقة التوصيات</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">1,247</div>
+                            <div class="stat-label">توصية اليوم</div>
+                        </div>
+                    </div>
+                    <div class="ai-actions">
+                        <button class="ai-btn primary" onclick="aiSystem.trainModel()">
+                            تدريب النموذج
+                        </button>
+                        <button class="ai-btn secondary" onclick="aiSystem.viewRecommendations()">
+                            عرض التوصيات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Analytics -->
+                <div class="ai-card">
+                    <div class="ai-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="ai-title">تحليلات العملاء</h3>
+                    <p class="ai-description">
+                        تحليل شامل لسلوك العملاء وتفضيلاتهم وأنماط الطلب
+                    </p>
+                    <div class="ai-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">معدل القبول</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">456</div>
+                            <div class="stat-label">عميل نشط</div>
+                        </div>
+                    </div>
+                    <div class="ai-actions">
+                        <button class="ai-btn primary" onclick="aiSystem.analyzeCustomers()">
+                            تحليل العملاء
+                        </button>
+                        <button class="ai-btn secondary" onclick="aiSystem.exportAnalytics()">
+                            تصدير البيانات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menu Optimization -->
+                <div class="ai-card">
+                    <div class="ai-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <h3 class="ai-title">تحسين القائمة</h3>
+                    <p class="ai-description">
+                        اقتراحات لتحسين القائمة بناءً على الطلب وتحليلات السوق
+                    </p>
+                    <div class="ai-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">اقتراح جديد</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">23%</div>
+                            <div class="stat-label">زيادة المبيعات</div>
+                        </div>
+                    </div>
+                    <div class="ai-actions">
+                        <button class="ai-btn primary" onclick="aiSystem.optimizeMenu()">
+                            تحسين القائمة
+                        </button>
+                        <button class="ai-btn secondary" onclick="aiSystem.abTest()">
+                            اختبار A/B
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Section -->
+            <div class="recommendations-section">
+                <div class="section-header">
+                    <h2 class="section-title">التوصيات الحالية</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="aiSystem.refreshRecommendations()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="aiSystem.generateRecommendations()">
+                            <i class="fas fa-magic ml-1"></i>
+                            إنشاء توصيات
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="recommendations-grid" id="recommendationsGrid">
+                    <!-- Recommendations will be populated here -->
+                </div>
+            </div>
+
+            <!-- AI Models Section -->
+            <div class="ai-models-section">
+                <div class="section-header">
+                    <h2 class="section-title">نماذج الذكاء الاصطناعي</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="aiSystem.refreshModels()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="aiSystem.addModel()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة نموذج
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="models-grid" id="modelsGrid">
+                    <!-- Models will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2 class="section-title">لوحة التحليلات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="aiSystem.refreshAnalytics()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="aiSystem.generateReport()">
+                            <i class="fas fa-file-alt ml-1"></i>
+                            تقرير
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid" id="analyticsGrid">
+                    <!-- Analytics cards will be populated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Recommendation Details Modal -->
+    <div id="recommendationModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">تفاصيل التوصية</h3>
+                <button class="modal-close" onclick="aiSystem.closeModal('recommendationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="recommendationDetails">
+                <!-- Recommendation details will be populated here -->
+            </div>
+            
+            <div class="form-actions">
+                <button class="form-btn secondary" onclick="aiSystem.closeModal('recommendationModal')">
+                    إغلاق
+                </button>
+                <button class="form-btn primary" onclick="aiSystem.implementRecommendation()">
+                    تطبيق التوصية
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Configuration Modal -->
+    <div id="modelModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إعداد نموذج الذكاء الاصطناعي</h3>
+                <button class="modal-close" onclick="aiSystem.closeModal('modelModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">اسم النموذج</label>
+                <input type="text" class="form-input" id="modelName" placeholder="مثال: توصيات الطعام الشخصية">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">نوع النموذج</label>
+                <select class="form-select" id="modelType">
+                    <option value="collaborative">التصفية التعاونية</option>
+                    <option value="content">التصفية بالمحتوى</option>
+                    <option value="hybrid">نموذج هجين</option>
+                    <option value="deep">التعلم العميق</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">مصادر البيانات</label>
+                <div class="space-y-2">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="ml-2" checked> سجل الطلبات
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" class="ml-2" checked> تقييمات العملاء
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" class="ml-2"> بيانات ديموغرافية
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" class="ml-2"> وقت وتاريخ الطلب
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">معايير التقييم</label>
+                <textarea class="form-textarea" id="modelCriteria" rows="3" placeholder="مثال: دقة التوصية، معدل القبول، رضا العملاء"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button class="form-btn secondary" onclick="aiSystem.closeModal('modelModal')">
+                    إلغاء
+                </button>
+                <button class="form-btn primary" onclick="aiSystem.saveModel()">
+                    حفظ النموذج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ai-menu-recommendations.js"></script>
+</body>
+</html>

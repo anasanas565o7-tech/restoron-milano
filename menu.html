@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="site.menu.title">القائمة - مطعم ميلانو</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-red-800 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <h1 class="text-2xl font-bold">مطعم ميلانو</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="hover:text-red-200 transition" data-translate="nav.home">الرئيسية</a>
+                    <a href="menu.html" class="hover:text-red-200 transition font-bold" data-translate="nav.menu">القائمة</a>
+                    <a href="about.html" class="hover:text-red-200 transition" data-translate="nav.about">من نحن</a>
+                    <a href="opinions.html" class="hover:text-red-200 transition" data-translate="nav.opinions">الآراء</a>
+                    <a href="contact.html" class="hover:text-red-200 transition" data-translate="nav.contact">اتصل بنا</a>
+                    <a href="admin-panel.html" class="bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                        <i class="fas fa-user-shield ml-2"></i><span data-translate="nav.admin">Admin</span>
+                    </a>
+                    
+                    <!-- Language Switcher -->
+                    <div class="language-switcher relative">
+                        <button class="flex items-center space-x-reverse space-x-2 bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                            <span class="current-lang">🇸🇦 العربية</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        <div class="language-dropdown absolute top-full right-0 mt-2 bg-white rounded-lg shadow-lg min-w-max hidden z-50">
+                            <!-- Dropdown content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-red-800 to-red-600 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold mb-4" data-translate="menu.title">قائمتنا الإيطالية</h1>
+            <p class="text-xl" data-translate="menu.subtitle">تذوق أفضل الأطباق الإيطالية الأصيلة</p>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <!-- Search and Filter Section -->
+            <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Search Bar -->
+                    <div>
+                        <label class="block text-gray-700 mb-2 font-semibold">البحث عن أطباق</label>
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="ابحث عن اسم طبق أو وصف..." 
+                                   class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500">
+                            <i class="fas fa-search absolute left-4 top-4 text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Price Range Filter -->
+                    <div>
+                        <label class="block text-gray-700 mb-2 font-semibold">نطاق السعر</label>
+                        <div class="flex items-center space-x-reverse space-x-4">
+                            <input type="number" id="minPrice" placeholder="الحد الأدنى" min="0"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500">
+                            <span class="text-gray-500">-</span>
+                            <input type="number" id="maxPrice" placeholder="الحد الأقصى" min="0"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sort Options -->
+                <div class="mt-6 flex flex-wrap items-center gap-4">
+                    <label class="text-gray-700 font-semibold">الترتيب حسب:</label>
+                    <select id="sortSelect" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500">
+                        <option value="name-asc">الاسم (أ-ي)</option>
+                        <option value="name-desc">الاسم (ي-أ)</option>
+                        <option value="price-asc">السعر (الأقل أولاً)</option>
+                        <option value="price-desc">السعر (الأعلى أولاً)</option>
+                    </select>
+                    <button id="clearFilters" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="fas fa-times ml-2"></i>مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="flex justify-center mb-12">
+                <div class="bg-white rounded-lg shadow-md p-2 flex flex-wrap gap-2">
+                    <button class="category-tab active" data-category="all" data-translate="menu.categories.all">الكل</button>
+                    <button class="category-tab" data-category="appetizers" data-translate="menu.categories.appetizers">مقبلات</button>
+                    <button class="category-tab" data-category="pasta" data-translate="menu.categories.pasta">باستا</button>
+                    <button class="category-tab" data-category="pizza" data-translate="menu.categories.pizza">بيتزا</button>
+                    <button class="category-tab" data-category="mains" data-translate="menu.categories.mains">أطباق رئيسية</button>
+                    <button class="category-tab" data-category="desserts" data-translate="menu.categories.desserts">حلويات</button>
+                    <button class="category-tab" data-category="drinks" data-translate="menu.categories.drinks">مشروبات</button>
+                </div>
+            </div>
+
+            <!-- Results Counter -->
+            <div class="mb-6 text-center">
+                <span id="resultsCounter" class="text-gray-600 font-medium"></span>
+            </div>
+
+            <!-- Menu Items -->
+            <div id="menuItems" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Menu items will be loaded here dynamically -->
+            </div>
+
+            <!-- No Results Message -->
+            <div id="noResults" class="text-center py-12 hidden">
+                <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">لا توجد نتائج</h3>
+                <p class="text-gray-500">جرب تغيير معايير البحث أو الفلترة</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-12">
+                <i class="fas fa-utensils text-6xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-lg" data-translate="menu.noItems">لا توجد أصناف في هذه الفئة</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12 text-red-800" data-translate="menu.offers.title">عروض خاصة</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-red-50 rounded-lg p-6 text-center">
+                    <i class="fas fa-percentage text-4xl text-red-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">خصم 20%</h3>
+                    <p class="text-gray-600">على جميع أنواع البيتزا يوم الثلاثاء</p>
+                </div>
+                <div class="bg-red-50 rounded-lg p-6 text-center">
+                    <i class="fas fa-users text-4xl text-red-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">عشاء للعائلة</h3>
+                    <p class="text-gray-600">وجبة عائلية بسعر مميز</p>
+                </div>
+                <div class="bg-red-50 rounded-lg p-6 text-center">
+                    <i class="fas fa-birthday-cake text-4xl text-red-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">حفلات عيد ميلاد</h3>
+                    <p class="text-gray-600">احتفل معنا بخصومات خاصة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-20 bg-red-800 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-6" data-translate="menu.cta.title">هل أنت جاهز للطلب؟</h2>
+            <p class="text-xl mb-8" data-translate="menu.cta.subtitle">اتصل بنا الآن أو زر المطعم</p>
+            <div class="flex justify-center space-x-reverse space-x-4">
+                <a href="tel:+966501234567" class="bg-white text-red-800 px-8 py-4 rounded-full text-lg hover:bg-red-100 transition transform hover:scale-105">
+                    <i class="fas fa-phone ml-2"></i><span data-translate="menu.cta.call">اتصل الآن</span>
+                </a>
+                <a href="contact.html" class="bg-red-600 text-white px-8 py-4 rounded-full text-lg hover:bg-red-700 transition transform hover:scale-105">
+                    <i class="fas fa-map-marker-alt ml-2"></i><span data-translate="menu.cta.visit">زيارة المطعم</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-reverse space-x-2 mb-4">
+                        <i class="fas fa-utensils text-xl"></i>
+                        <span class="text-xl font-bold">مطعم روما الإيطالي</span>
+                    </div>
+                    <p class="text-gray-400">تجربة طعام إيطالية أصيلة في قلب الرياض</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-white transition">الرئيسية</a></li>
+                        <li><a href="menu.html" class="text-gray-400 hover:text-white transition">القائمة</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition">من نحن</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-white transition">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">معلومات التواصل</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt ml-2"></i>شارع الملك فهد، الرياض</li>
+                        <li><i class="fas fa-phone ml-2"></i>+966 50 123 4567</li>
+                        <li><i class="fas fa-envelope ml-2"></i>info@romarestaurant.sa</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">تابعنا</h4>
+                    <div class="flex space-x-reverse space-x-4">
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p data-translate="footer.copyright">© 2024 جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Admin Login Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold mb-6 text-red-800" data-translate="admin.loginTitle">تسجيل دخول المشرف</h3>
+            <form id="adminLoginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" data-translate="admin.username">اسم المستخدم</label>
+                    <input type="text" id="adminUsername" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2" data-translate="admin.password">كلمة المرور</label>
+                    <input type="password" id="adminPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" required>
+                </div>
+                <div class="flex space-x-reverse space-x-4">
+                    <button type="submit" class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition" data-translate="admin.login">
+                        دخول
+                    </button>
+                    <button type="button" id="closeAdminModal" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition" data-translate="admin.cancel">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-red-800">سلة التسوق</h3>
+                    <button id="closeCartBtn" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div id="cartItems" class="mb-6 max-h-96 overflow-y-auto"></div>
+                <div class="border-t pt-4 mb-6">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xl font-bold">المجموع:</span>
+                        <span id="cartTotal" class="text-2xl font-bold text-red-600">0 درهم</span>
+                    </div>
+                </div>
+                <div class="flex space-x-reverse space-x-4">
+                    <button type="button" id="closeCartBtn2" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition">
+                        إغلاق
+                    </button>
+                    <button type="button" id="checkoutBtn" class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        إتمام الطلب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="js/integration-manager.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

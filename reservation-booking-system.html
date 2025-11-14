@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الحجوزات والحجز المسبق - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .reservation-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f172a;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .reservation-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .reservation-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .reservation-header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .reservation-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .reservation-content {
+            padding: 2rem;
+        }
+        
+        .reservation-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .reservation-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .reservation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #10b981;
+        }
+        
+        .reservation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+        
+        .reservation-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        
+        .reservation-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .reservation-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .reservation-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .reservation-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .reservation-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .reservation-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .reservation-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .reservation-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .reservation-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .calendar-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .section-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .section-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .section-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .section-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .calendar-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .calendar-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .calendar-nav-btn {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .calendar-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            color: #94a3b8;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .calendar-day:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .calendar-day.today {
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid #10b981;
+        }
+        
+        .calendar-day.selected {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .calendar-day.has-reservations {
+            border-bottom: 3px solid #f59e0b;
+        }
+        
+        .calendar-day-number {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .calendar-day-reservations {
+            font-size: 0.75rem;
+            color: #f59e0b;
+        }
+        
+        .reservations-list {
+            display: grid;
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .reservation-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .reservation-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #10b981;
+        }
+        
+        .reservation-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .reservation-customer {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .reservation-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .reservation-status.confirmed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .reservation-status.pending {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .reservation-status.cancelled {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .reservation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .reservation-detail {
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .reservation-detail i {
+            margin-left: 0.5rem;
+            color: #10b981;
+        }
+        
+        .reservation-notes {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .notes-title {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        
+        .notes-text {
+            font-size: 0.875rem;
+            color: #cbd5e1;
+        }
+        
+        .reservation-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .reservation-action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .reservation-action-btn.confirm {
+            background: #10b981;
+            color: white;
+        }
+        
+        .reservation-action-btn.confirm:hover {
+            background: #059669;
+        }
+        
+        .reservation-action-btn.edit {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .reservation-action-btn.edit:hover {
+            background: #2563eb;
+        }
+        
+        .reservation-action-btn.cancel {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .reservation-action-btn.cancel:hover {
+            background: #dc2626;
+        }
+        
+        .tables-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .table-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            border: 1px solid #334155;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .table-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #10b981;
+        }
+        
+        .table-card.selected {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+        }
+        
+        .table-card.reserved {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            cursor: not-allowed;
+        }
+        
+        .table-number {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .table-capacity {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .table-status {
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .table-status.available {
+            color: #10b981;
+        }
+        
+        .table-status.reserved {
+            color: #ef4444;
+        }
+        
+        .analytics-section {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid #334155;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .analytics-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .analytics-change.positive {
+            background: #10b981;
+            color: white;
+        }
+        
+        .analytics-change.negative {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #334155;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .modal-close {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            resize: vertical;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .form-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .form-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #334155;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #10b981;
+        }
+        
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .time-slot {
+            padding: 0.5rem;
+            border: 2px solid #334155;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            border-color: #10b981;
+        }
+        
+        .time-slot.selected {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #10b981;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        @media (max-width: 768px) {
+            .reservation-header h1 {
+                font-size: 2rem;
+            }
+            
+            .reservation-content {
+                padding: 1rem;
+            }
+            
+            .reservation-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 0.25rem;
+            }
+            
+            .tables-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="reservation-container">
+        <!-- Header -->
+        <header class="reservation-header">
+            <h1>نظام الحجوزات والحجز المسبق</h1>
+            <p>إدارة حجوزات العملاء وتنظيم الجداول الزمنية</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="reservation-content">
+            <!-- Reservation Dashboard -->
+            <div class="reservation-dashboard">
+                <!-- Today's Reservations -->
+                <div class="reservation-card">
+                    <div class="reservation-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <h3 class="reservation-title">حجوزات اليوم</h3>
+                    <p class="reservation-description">
+                        عرض وإدارة جميع حجوزات اليوم الحالية
+                    </p>
+                    <div class="reservation-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">حجز مؤكد</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">في الانتظار</div>
+                        </div>
+                    </div>
+                    <div class="reservation-actions">
+                        <button class="reservation-btn primary" onclick="reservationSystem.viewTodayReservations()">
+                            عرض اليوم
+                        </button>
+                        <button class="reservation-btn secondary" onclick="reservationSystem.exportTodayReservations()">
+                            تصدير
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upcoming Reservations -->
+                <div class="reservation-card">
+                    <div class="reservation-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <h3 class="reservation-title">الحجوزات القادمة</h3>
+                    <p class="reservation-description">
+                        تتبع الحجوزات المستقبلية وتخطيط السعة
+                    </p>
+                    <div class="reservation-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">156</div>
+                            <div class="stat-label">هذا الأسبوع</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">معدل الإشغال</div>
+                        </div>
+                    </div>
+                    <div class="reservation-actions">
+                        <button class="reservation-btn primary" onclick="reservationSystem.viewUpcomingReservations()">
+                            عرض القادمة
+                        </button>
+                        <button class="reservation-btn secondary" onclick="reservationSystem.manageWaitlist()">
+                            قائمة الانتظار
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Management -->
+                <div class="reservation-card">
+                    <div class="reservation-icon">
+                        <i class="fas fa-table"></i>
+                    </div>
+                    <h3 class="reservation-title">إدارة الطاولات</h3>
+                    <p class="reservation-description">
+                        تخصيص الطاولات وإدارة الحالة والسعة
+                    </p>
+                    <div class="reservation-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">18</div>
+                            <div class="stat-label">طاولة متاحة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">محجوزة</div>
+                        </div>
+                    </div>
+                    <div class="reservation-actions">
+                        <button class="reservation-btn primary" onclick="reservationSystem.manageTables()">
+                            إدارة الطاولات
+                        </button>
+                        <button class="reservation-btn secondary" onclick="reservationSystem.viewTableLayout()">
+                            المخطط
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="calendar-section">
+                <div class="section-header">
+                    <h2 class="section-title">التقويم والحجوزات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="reservationSystem.previousMonth()">
+                            <i class="fas fa-chevron-right ml-1"></i>
+                            الشهر السابق
+                        </button>
+                        <button class="section-btn primary" onclick="reservationSystem.newReservation()">
+                            <i class="fas fa-plus ml-1"></i>
+                            حجز جديد
+                        </button>
+                        <button class="section-btn secondary" onclick="reservationSystem.nextMonth()">
+                            الشهر التالي
+                            <i class="fas fa-chevron-left ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h3 class="calendar-title" id="calendarTitle">يناير 2024</h3>
+                        <div class="calendar-nav">
+                            <button class="calendar-nav-btn" onclick="reservationSystem.previousMonth()">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                            <button class="calendar-nav-btn" onclick="reservationSystem.goToToday()">
+                                اليوم
+                            </button>
+                            <button class="calendar-nav-btn" onclick="reservationSystem.nextMonth()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="reservations-list" id="reservationsList">
+                    <!-- Reservations list will be populated here -->
+                </div>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="tables-section">
+                <div class="section-header">
+                    <h2 class="section-title">حالة الطاولات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="reservationSystem.refreshTables()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="reservationSystem.addTable()">
+                            <i class="fas fa-plus ml-1"></i>
+                            إضافة طاولة
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tables-grid" id="tablesGrid">
+                    <!-- Tables will be populated here -->
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2 class="section-title">لوحة التحليلات</h2>
+                    <div class="section-actions">
+                        <button class="section-btn secondary" onclick="reservationSystem.refreshAnalytics()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث
+                        </button>
+                        <button class="section-btn primary" onclick="reservationSystem.generateReport()">
+                            <i class="fas fa-file-alt ml-1"></i>
+                            تقرير
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid" id="analyticsGrid">
+                    <!-- Analytics cards will be populated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Reservation Modal -->
+    <div id="reservationModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">حجز جديد</h3>
+                <button class="modal-close" onclick="reservationSystem.closeModal('reservationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="reservationForm">
+                <div class="form-group">
+                    <label class="form-label">اسم العميل</label>
+                    <input type="text" class="form-input" id="customerName" placeholder="أدخل اسم العميل" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-input" id="customerPhone" placeholder="أدخل رقم الهاتف" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" id="customerEmail" placeholder="أدخل البريد الإلكتروني">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">عدد الأشخاص</label>
+                    <select class="form-select" id="partySize" required>
+                        <option value="">اختر العدد</option>
+                        <option value="1">1 شخص</option>
+                        <option value="2">2 أشخاص</option>
+                        <option value="3">3 أشخاص</option>
+                        <option value="4">4 أشخاص</option>
+                        <option value="5">5 أشخاص</option>
+                        <option value="6">6 أشخاص</option>
+                        <option value="7">7 أشخاص</option>
+                        <option value="8">8 أشخاص</option>
+                        <option value="9">9 أشخاص</option>
+                        <option value="10">10+ أشخاص</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">التاريخ</label>
+                    <input type="date" class="form-input" id="reservationDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الوقت</label>
+                    <div class="time-slots" id="timeSlots">
+                        <!-- Time slots will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع الحجز</label>
+                    <select class="form-select" id="reservationType">
+                        <option value="dinner">عشاء</option>
+                        <option value="lunch">غداء</option>
+                        <option value="breakfast">إفطار</option>
+                        <option value="special">مناسبة خاصة</option>
+                        <option value="business">عمل تجاري</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ملاحظات إضافية</label>
+                    <textarea class="form-textarea" id="reservationNotes" rows="3" placeholder="أي ملاحظات أو طلبات خاصة..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="reservationSystem.closeModal('reservationModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        تأكيد الحجز
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Reservation Modal -->
+    <div id="editReservationModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">تعديل الحجز</h3>
+                <button class="modal-close" onclick="reservationSystem.closeModal('editReservationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="editReservationForm">
+                <div id="editReservationContent">
+                    <!-- Edit form content will be populated here -->
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn secondary" onclick="reservationSystem.closeModal('editReservationModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="form-btn primary">
+                        حفظ التغييرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/reservation-booking-system.js"></script>
+</body>
+</html>

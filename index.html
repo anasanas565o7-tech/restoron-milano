@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم ميلانو</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-red-800 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <h1 class="text-2xl font-bold">مطعم ميلانو</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="hover:text-red-200 transition">الرئيسية</a>
+                    <a href="menu.html" class="hover:text-red-200 transition">القائمة</a>
+                    <a href="about.html" class="hover:text-red-200 transition">من نحن</a>
+                    <a href="gallery.html" class="hover:text-red-200 transition">المعرض</a>
+                    <a href="offers.html" class="hover:text-red-200 transition font-bold">العروض</a>
+                    <a href="opinions.html" class="hover:text-red-200 transition">الآراء</a>
+                    <a href="contact.html" class="hover:text-red-200 transition">اتصل بنا</a>
+                    <a href="login.html" class="bg-white text-red-800 px-4 py-2 rounded-lg hover:bg-red-100 transition">
+                        <i class="fas fa-user-shield ml-2"></i>
+                        لوحة التحكم
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center;">
+        <div class="relative z-10 text-center px-4">
+            <h2 class="text-5xl md:text-6xl font-bold mb-6">أهلاً بكم في مطعم ميلانو</h2>
+            <p class="text-xl md:text-2xl mb-8">تذوق الطعم الأصيل لإيطاليا</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="menu.html" class="bg-red-600 text-white px-8 py-4 rounded-full text-lg hover:bg-red-700 transition transform hover:scale-105">
+                    <i class="fas fa-utensils ml-2"></i>
+                    اطلع على القائمة
+                </a>
+                <a href="contact.html" class="bg-white text-red-800 px-8 py-4 rounded-full text-lg hover:bg-red-100 transition transform hover:scale-105">
+                    <i class="fas fa-phone ml-2"></i>
+                    اتصل الآن
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12">لماذا تختار مطعم ميلانو؟</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <i class="fas fa-award text-5xl text-red-600 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-3">جودة عالية</h3>
+                    <p class="text-gray-600">نستخدم أفضل المكونات الطازجة والوصفات الإيطالية الأصيلة</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-truck text-5xl text-red-600 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-3">توصيل سريع</h3>
+                    <p class="text-gray-600">نضمن توصيل طلباتك في أسرع وقت وبأفضل حالة</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-heart text-5xl text-red-600 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-3">خدمة ممتازة</h3>
+                    <p class="text-gray-600">فريق محترف يهتم بتقديم أفضل تجربة للعملاء</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Items Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12">أشهر الأطباق</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition">
+                    <img src="https://images.unsplash.com/photo-1595295416056-06726ca6ec0b?w=400" alt="بيتزا" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">بيتزا ميلانو</h3>
+                        <p class="text-gray-600 mb-4">صلصة الطماطم، جبنة الموزاريلا، زيتون</p>
+                        <p class="text-2xl font-bold text-red-600">65 درهم</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition">
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400" alt="باستا" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">باستا كاربونارا</h3>
+                        <p class="text-gray-600 mb-4">صلصة الكريمة، البيكون، جبنة البارميزان</p>
+                        <p class="text-2xl font-bold text-red-600">55 درهم</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition">
+                    <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=400" alt="سلطة" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">سلطة قيصر</h3>
+                        <p class="text-gray-600 mb-4">خس، دجاج، جبنة بارميزان، صلصة قيصر</p>
+                        <p class="text-2xl font-bold text-red-600">35 درهم</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-20 bg-red-800 text-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <i class="fas fa-calendar-alt text-4xl mb-4"></i>
+                    <h3 class="text-3xl font-bold mb-2">14</h3>
+                    <p class="text-xl">سنة خبرة</p>
+                </div>
+                <div>
+                    <i class="fas fa-utensils text-4xl mb-4"></i>
+                    <h3 class="text-3xl font-bold mb-2">150+</h3>
+                    <p class="text-xl">طبق مميز</p>
+                </div>
+                <div>
+                    <i class="fas fa-users text-4xl mb-4"></i>
+                    <h3 class="text-3xl font-bold mb-2">50000+</h3>
+                    <p class="text-xl">عميل سعيد</p>
+                </div>
+                <div>
+                    <i class="fas fa-star text-4xl mb-4"></i>
+                    <h3 class="text-3xl font-bold mb-2">4.8</h3>
+                    <p class="text-xl">تقييم</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Info Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-12">معلومات التواصل</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <i class="fas fa-map-marker-alt text-5xl text-red-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">العنوان</h3>
+                    <p class="text-gray-600">شارع الملك فهد، الرياض</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-phone text-5xl text-red-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">الهاتف</h3>
+                    <p class="text-gray-600">+212 6 12 34 56 78</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-envelope text-5xl text-red-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">البريد الإلكتروني</h3>
+                    <p class="text-gray-600">info@milanorestaurant.ma</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h4 class="text-xl font-bold mb-4">مطعم ميلانو</h4>
+                    <p class="text-gray-400">نقدم لكم أفضل الأطباق الإيطالية الأصيلة بأعلى جودة</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-white transition">الرئيسية</a></li>
+                        <li><a href="menu.html" class="text-gray-400 hover:text-white transition">القائمة</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition">من نحن</a></li>
+                        <li><a href="contact.html" class="text-gray-400 hover:text-white transition">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">معلومات التواصل</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt ml-2"></i>شارع الملك فهد، الرياض</li>
+                        <li><i class="fas fa-phone ml-2"></i>+212 6 12 34 56 78</li>
+                        <li><i class="fas fa-envelope ml-2"></i>info@milanorestaurant.ma</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">تابعنا</h4>
+                    <div class="flex space-x-reverse space-x-4">
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-2xl text-gray-400 hover:text-white transition"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+                <p class="text-gray-400">© 2024 جميع الحقوق محفوظة لمطعم ميلانو</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/menu.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

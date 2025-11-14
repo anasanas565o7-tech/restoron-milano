@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج الولاء والمكافآت - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <style>
+        .loyalty-card {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            border-radius: 1rem;
+            padding: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+        
+        .loyalty-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tier-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tier-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tier-card.current {
+            border-color: #7c3aed;
+            background: linear-gradient(135deg, #ede9fe, #f3f4f6);
+        }
+        
+        .tier-card.locked {
+            opacity: 0.6;
+            position: relative;
+        }
+        
+        .tier-card.locked::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+        }
+        
+        .tier-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tier-bronze { color: #cd7f32; }
+        .tier-silver { color: #c0c0c0; }
+        .tier-gold { color: #ffd700; }
+        .tier-platinum { color: #e5e4e2; }
+        .tier-diamond { color: #b9f2ff; }
+        
+        .reward-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .reward-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .reward-card.claimed {
+            opacity: 0.6;
+            background: #f9fafb;
+        }
+        
+        .reward-card.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .points-progress {
+            background: #f3f4f6;
+            border-radius: 2rem;
+            height: 0.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .points-progress-fill {
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            height: 100%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .points-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer-progress 2s infinite;
+        }
+        
+        @keyframes shimmer-progress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .activity-item {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            border-right: 4px solid #7c3aed;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .activity-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .activity-item.earned {
+            border-right-color: #10b981;
+        }
+        
+        .activity-item.spent {
+            border-right-color: #ef4444;
+        }
+        
+        .activity-item.expired {
+            border-right-color: #f59e0b;
+            opacity: 0.7;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .badge-earned {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .badge-spent {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .badge-expired {
+            background: #fed7aa;
+            color: #ea580c;
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .action-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .success-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .success-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .points-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        
+        .tier-benefits {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .tier-benefit {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .tier-benefit i {
+            color: #10b981;
+            margin-left: 0.5rem;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        
+        .stats-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .referral-code {
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            font-family: monospace;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #7c3aed;
+            border: 2px dashed #7c3aed;
+        }
+        
+        .celebration-icon {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .milestone-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-4 sticky top-0 z-50">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-crown text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">برنامج الولاء</h1>
+                        <p class="text-purple-200 text-sm">اكسب نقاط واستمتع بالمكافآت</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="loyaltySystem.showNotifications()" class="relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                    </button>
+                    <button onclick="loyaltySystem.showSettings()" class="text-white">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                    <button onclick="loyaltySystem.showProfile()" class="text-white">
+                        <i class="fas fa-user text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4">
+        <!-- Loyalty Card -->
+        <div class="loyalty-card mb-6">
+            <div class="flex justify-between items-start relative z-10">
+                <div>
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-crown text-yellow-400 text-2xl ml-2"></i>
+                        <h2 class="text-2xl font-bold">محمد أحمد</h2>
+                    </div>
+                    <p class="text-purple-200 mb-4">عضو ذهبي منذ يناير 2023</p>
+                    <div class="flex items-center">
+                        <span class="text-4xl font-bold">2,450</span>
+                        <span class="text-xl mr-2">نقطة</span>
+                    </div>
+                    <p class="text-purple-200 text-sm mt-2">550 نقطة حتى المستوى التالي</p>
+                </div>
+                <div class="text-left">
+                    <div class="bg-white bg-opacity-20 rounded-lg p-3 mb-2">
+                        <i class="fas fa-credit-card text-2xl mb-1"></i>
+                        <p class="text-sm">رقم العضوية</p>
+                        <p class="font-bold">ROMA-2023-0142</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                        <i class="fas fa-calendar text-2xl mb-1"></i>
+                        <p class="text-sm">صلاحية النقاط</p>
+                        <p class="font-bold">31 ديسمبر 2024</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress to Next Tier -->
+            <div class="mt-6 relative z-10">
+                <div class="flex justify-between text-sm mb-2">
+                    <span>المستوى الذهبي</span>
+                    <span>المستوى البلاتيني</span>
+                </div>
+                <div class="points-progress">
+                    <div class="points-progress-fill" style="width: 82%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="stats-card">
+                <i class="fas fa-coins text-yellow-500 text-2xl mb-2"></i>
+                <div class="stats-value">2,450</div>
+                <div class="stats-label">النقاط الحالية</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-gift text-purple-600 text-2xl mb-2"></i>
+                <div class="stats-value">12</div>
+                <div class="stats-label">المكافآت المتاحة</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-history text-blue-600 text-2xl mb-2"></i>
+                <div class="stats-value">48</div>
+                <div class="stats-label">الطلبات هذا الشهر</div>
+            </div>
+            <div class="stats-card">
+                <i class="fas fa-percentage text-green-600 text-2xl mb-2"></i>
+                <div class="stats-value">15%</div>
+                <div class="stats-label">معدل الخصم</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="flex border-b overflow-x-auto">
+                <button class="tab-button active" onclick="loyaltySystem.switchTab('tiers')">المستويات</button>
+                <button class="tab-button" onclick="loyaltySystem.switchTab('rewards')">المكافآت</button>
+                <button class="tab-button" onclick="loyaltySystem.switchTab('activity')">النشاط</button>
+                <button class="tab-button" onclick="loyaltySystem.switchTab('referrals')">الإحالات</button>
+                <button class="tab-button" onclick="loyaltySystem.switchTab('milestones')">الإنجازات</button>
+            </div>
+
+            <!-- Tiers Tab -->
+            <div id="tiersTab" class="tab-content active p-6">
+                <h3 class="text-xl font-bold mb-4">مستويات الولاء</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Bronze Tier -->
+                    <div class="tier-card">
+                        <i class="fas fa-medal tier-icon tier-bronze"></i>
+                        <h4 class="font-bold text-lg mb-2">برونزي</h4>
+                        <p class="text-sm text-gray-600 mb-3">0 - 499 نقطة</p>
+                        <div class="tier-benefits">
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>خصم 5%</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>نقطة واحدة لكل 10 ر.س</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>عرض عيد الميلاد</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Silver Tier -->
+                    <div class="tier-card">
+                        <i class="fas fa-award tier-icon tier-silver"></i>
+                        <h4 class="font-bold text-lg mb-2">فضي</h4>
+                        <p class="text-sm text-gray-600 mb-3">500 - 1,499 نقطة</p>
+                        <div class="tier-benefits">
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>خصم 10%</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>نقطة واحدة لكل 8 ر.س</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>توصيل مجاني</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>أولوية في الحجز</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gold Tier (Current) -->
+                    <div class="tier-card current">
+                        <div class="absolute -top-2 -right-2 bg-yellow-400 text-white text-xs px-2 py-1 rounded-full">
+                            مستواك الحالي
+                        </div>
+                        <i class="fas fa-trophy tier-icon tier-gold"></i>
+                        <h4 class="font-bold text-lg mb-2">ذهبي</h4>
+                        <p class="text-sm text-gray-600 mb-3">1,500 - 2,999 نقطة</p>
+                        <div class="tier-benefits">
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>خصم 15%</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>نقطة واحدة لكل 5 ر.س</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>توصيل مجاني دائماً</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>طبق مجاني كل 10 زيارات</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>دعوة لفعاليات خاصة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Platinum Tier -->
+                    <div class="tier-card">
+                        <i class="fas fa-gem tier-icon tier-platinum"></i>
+                        <h4 class="font-bold text-lg mb-2">بلاتيني</h4>
+                        <p class="text-sm text-gray-600 mb-3">3,000 - 4,999 نقطة</p>
+                        <div class="tier-benefits">
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>خصم 20%</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>نقطة واحدة لكل 4 ر.س</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>وجبة مجانية شهرياً</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>خدمة كبار الشخصيات</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>قائمة طعام حصرية</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Diamond Tier -->
+                    <div class="tier-card locked">
+                        <i class="fas fa-crown tier-icon tier-diamond"></i>
+                        <h4 class="font-bold text-lg mb-2">ألماس</h4>
+                        <p class="text-sm text-gray-600 mb-3">5,000+ نقطة</p>
+                        <div class="tier-benefits">
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>خصم 25%</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>نقطة واحدة لكل 3 ر.س</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>جميع المزايا السابقة</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>طاولة محجوزة دائماً</span>
+                            </div>
+                            <div class="tier-benefit">
+                                <i class="fas fa-check"></i>
+                                <span>مدير المطعم شخصياً</span>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-lock text-4xl text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rewards Tab -->
+            <div id="rewardsTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">المكافآت المتاحة</h3>
+                    <div class="flex gap-2">
+                        <select class="form-select" onchange="loyaltySystem.filterRewards(this.value)">
+                            <option value="all">جميع المكافآت</option>
+                            <option value="food">أطعمة ومشروبات</option>
+                            <option value="discount">خصومات</option>
+                            <option value="experience">تجارب خاصة</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="rewardsList">
+                    <!-- Food Rewards -->
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(1)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-orange-100 text-orange-600 p-2 rounded-lg">
+                                <i class="fas fa-pizza-slice text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">150 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">بيتزا مجانية</h4>
+                        <p class="text-sm text-gray-600 mb-3">احصل على بيتزا مارغريتا مجانية</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 30 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(2)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-red-100 text-red-600 p-2 rounded-lg">
+                                <i class="fas fa-hamburger text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">200 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">وجبة رئيسية مجانية</h4>
+                        <p class="text-sm text-gray-600 mb-3">اختر أي طبق رئيسي من القائمة</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 30 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(3)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-green-100 text-green-600 p-2 rounded-lg">
+                                <i class="fas fa-coffee text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">50 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">مشروبات مجانية</h4>
+                        <p class="text-sm text-gray-600 mb-3">5 مشروبات مجانية من اختيارك</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 60 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <!-- Discount Rewards -->
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(4)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-purple-100 text-purple-600 p-2 rounded-lg">
+                                <i class="fas fa-percentage text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">100 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">خصم 25%</h4>
+                        <p class="text-sm text-gray-600 mb-3">خصم 25% على الطلب التالي</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 7 أيام</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(5)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-blue-100 text-blue-600 p-2 rounded-lg">
+                                <i class="fas fa-truck text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">75 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">توصيل مجاني</h4>
+                        <p class="text-sm text-gray-600 mb-3">توصيل مجاني لـ 5 طلبات</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 90 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <!-- Experience Rewards -->
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(6)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-yellow-100 text-yellow-600 p-2 rounded-lg">
+                                <i class="fas fa-birthday-cake text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">300 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">حفلة عيد ميلاد</h4>
+                        <p class="text-sm text-gray-600 mb-3">احتفل بعيد ميلادك معنا</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 365 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(7)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-pink-100 text-pink-600 p-2 rounded-lg">
+                                <i class="fas fa-heart text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">500 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">عشاء رومانسي</h4>
+                            <p class="text-sm text-gray-600 mb-3">عشاء خاص لشخصين</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 180 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <div class="reward-card" onclick="loyaltySystem.claimReward(8)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg">
+                                <i class="fas fa-utensils text-xl"></i>
+                            </div>
+                            <span class="badge badge-earned">800 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">طباخ خاص</h4>
+                        <p class="text-sm text-gray-600 mb-3">طبخ خاص مع الشيف</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">صالح لمدة 90 يوم</span>
+                            <button class="action-btn text-sm">استبدال</button>
+                        </div>
+                    </div>
+
+                    <!-- Locked Rewards -->
+                    <div class="reward-card locked">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-gray-100 text-gray-400 p-2 rounded-lg">
+                                <i class="fas fa-crown text-xl"></i>
+                            </div>
+                            <span class="badge badge-spent">1000 نقطة</span>
+                        </div>
+                        <h4 class="font-bold mb-2">حجز خاص</h4>
+                        <p class="text-sm text-gray-600 mb-3">حجز القاعة الخاصة لـ 20 شخص</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">يتطلب مستوى بلاتيني</span>
+                            <button class="secondary-btn text-sm" disabled>مقفل</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Tab -->
+            <div id="activityTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">سجل النشاط</h3>
+                    <div class="flex gap-2">
+                        <button class="secondary-btn text-sm" onclick="loyaltySystem.exportActivity()">
+                            <i class="fas fa-download ml-1"></i>
+                            تصدير
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="activityList">
+                    <!-- Earned Points -->
+                    <div class="activity-item earned">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="bg-green-100 text-green-600 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">اكسبت 45 نقطة</h4>
+                                    <p class="text-sm text-gray-600">طلب #1234 - باستا ألبفريدو</p>
+                                    <p class="text-xs text-gray-500">15 يناير 2024، 8:30 م</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-earned">+45</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item earned">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="bg-green-100 text-green-600 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-birthday-cake"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">مكافأة عيد الميلاد</h4>
+                                    <p class="text-sm text-gray-600">100 نقطة هدية منا لك</p>
+                                    <p class="text-xs text-gray-500">10 يناير 2024، 12:00 م</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-earned">+100</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item earned">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="bg-green-100 text-green-600 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">إحالة صديق</h4>
+                                    <p class="text-sm text-gray-600">أحمد محمد انضم للبرنامج</p>
+                                    <p class="text-xs text-gray-500">8 يناير 2024، 3:15 م</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-earned">+50</span>
+                        </div>
+                    </div>
+
+                    <!-- Spent Points -->
+                    <div class="activity-item spent">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="bg-red-100 text-red-600 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-minus"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">استبدلت 150 نقطة</h4>
+                                    <p class="text-sm text-gray-600">بيتزا مجانية</p>
+                                    <p class="text-xs text-gray-500">5 يناير 2024، 7:45 م</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-spent">-150</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item spent">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="bg-red-100 text-red-600 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">استبدلت 100 نقطة</h4>
+                                    <p class="text-sm text-gray-600">خصم 25% على الطلب</p>
+                                    <p class="text-xs text-gray-500">3 يناير 2024، 1:20 م</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-spent">-100</span>
+                        </div>
+                    </div>
+
+                    <!-- Expired Points -->
+                    <div class="activity-item expired">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="bg-yellow-100 text-yellow-600 p-2 rounded-lg ml-3">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">انتهت صلاحية 25 نقطة</h4>
+                                    <p class="text-sm text-gray-600">نقاط من يناير 2023</p>
+                                    <p class="text-xs text-gray-500">1 يناير 2024، 12:00 ص</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-expired">-25</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Load More -->
+                <div class="text-center mt-6">
+                    <button class="secondary-btn" onclick="loyaltySystem.loadMoreActivity()">
+                        تحميل المزيد
+                    </button>
+                </div>
+            </div>
+
+            <!-- Referrals Tab -->
+            <div id="referralsTab" class="tab-content p-6">
+                <h3 class="text-xl font-bold mb-4">دعوة الأصدقاء</h3>
+                
+                <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-lg p-6 mb-6">
+                    <div class="text-center">
+                        <i class="fas fa-gift text-4xl text-purple-600 mb-3"></i>
+                        <h4 class="text-lg font-bold mb-2">دعو أصدقاءك واكسبوا معاً!</h4>
+                        <p class="text-gray-600 mb-4">أنت تحصل على 50 نقطة وصديقك يحصل على خصم 20% على أول طلب</p>
+                        
+                        <div class="referral-code mb-4">
+                            ROMA2024FRIEND
+                        </div>
+                        
+                        <div class="flex gap-3 justify-center">
+                            <button class="action-btn" onclick="loyaltySystem.copyReferralCode()">
+                                <i class="fas fa-copy ml-1"></i>
+                                نسخ الرمز
+                            </button>
+                            <button class="secondary-btn" onclick="loyaltySystem.shareReferral()">
+                                <i class="fas fa-share ml-1"></i>
+                                مشاركة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Referral Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="text-center p-4 bg-white rounded-lg border">
+                        <i class="fas fa-users text-2xl text-blue-600 mb-2"></i>
+                        <div class="text-2xl font-bold">8</div>
+                        <div class="text-sm text-gray-600">الأصدقاء المدعوون</div>
+                    </div>
+                    <div class="text-center p-4 bg-white rounded-lg border">
+                        <i class="fas fa-check-circle text-2xl text-green-600 mb-2"></i>
+                        <div class="text-2xl font-bold">5</div>
+                        <div class="text-sm text-gray-600">انضموا بنجاح</div>
+                    </div>
+                    <div class="text-center p-4 bg-white rounded-lg border">
+                        <i class="fas fa-coins text-2xl text-yellow-600 mb-2"></i>
+                        <div class="text-2xl font-bold">250</div>
+                        <div class="text-sm text-gray-600">نقاط من الإحالات</div>
+                    </div>
+                </div>
+
+                <!-- Referral List -->
+                <h4 class="font-bold mb-3">الأصدقاء المدعوون</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center ml-3">
+                                <i class="fas fa-user text-purple-600"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold">أحمد محمد</div>
+                                <div class="text-sm text-gray-600">دُعي في 5 يناير 2024</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-earned">انضم</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center ml-3">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold">فهد سعود</div>
+                                <div class="text-sm text-gray-600">دُعي في 2 يناير 2024</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-spent">في الانتظار</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestones Tab -->
+            <div id="milestonesTab" class="tab-content p-6">
+                <h3 class="text-xl font-bold mb-4">الإنجازات</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Completed Milestones -->
+                    <div class="text-center p-4 bg-white rounded-lg border-2 border-green-500">
+                        <div class="milestone-badge celebration-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">أول زيارة</h4>
+                        <p class="text-sm text-gray-600 mb-2">أكملت أول طلب</p>
+                        <div class="text-xs text-green-600">مكتمل • 10 نقاط</div>
+                    </div>
+
+                    <div class="text-center p-4 bg-white rounded-lg border-2 border-green-500">
+                        <div class="milestone-badge celebration-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">محبي الباستا</h4>
+                        <p class="text-sm text-gray-600 mb-2">طلبت 10 أطباق باستا</p>
+                        <div class="text-xs text-green-600">مكتمل • 25 نقطة</div>
+                    </div>
+
+                    <div class="text-center p-4 bg-white rounded-lg border-2 border-green-500">
+                        <div class="milestone-badge celebration-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">زائر منتظم</h4>
+                        <p class="text-sm text-gray-600 mb-2">زرت 5 مرات في شهر</p>
+                        <div class="text-xs text-green-600">مكتمل • 50 نقطة</div>
+                    </div>
+
+                    <!-- In Progress Milestones -->
+                    <div class="text-center p-4 bg-white rounded-lg border">
+                        <div class="milestone-badge">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">أسبوع حار</h4>
+                        <p class="text-sm text-gray-600 mb-2">7 طلبات متتالية</p>
+                        <div class="text-xs text-blue-600">5/7 • 30 نقطة</div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: 71%"></div>
+                        </div>
+                    </div>
+
+                    <div class="text-center p-4 bg-white rounded-lg border">
+                        <div class="milestone-badge">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">نجم المطعم</h4>
+                        <p class="text-sm text-gray-600 mb-2">100 نقطة ولاء</p>
+                        <div class="text-xs text-blue-600">75/100 • 100 نقطة</div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Locked Milestones -->
+                    <div class="text-center p-4 bg-white rounded-lg border opacity-60">
+                        <div class="milestone-badge">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">أسطورة الولاء</h4>
+                        <p class="text-sm text-gray-600 mb-2">1000 نقطة ولاء</p>
+                        <div class="text-xs text-gray-500">مقفل • 500 نقطة</div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                            <div class="bg-gray-400 h-2 rounded-full" style="width: 24%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reward Details Modal -->
+    <div id="rewardDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تفاصيل المكافأة</h3>
+                <button onclick="loyaltySystem.closeModal('rewardDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="rewardDetailsContent">
+                <!-- Content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Claim Reward Modal -->
+    <div id="claimRewardModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">تأكيد استبدال المكافأة</h3>
+                <button onclick="loyaltySystem.closeModal('claimRewardModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="claimRewardContent">
+                <!-- Content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/loyalty-program.js"></script>
+</body>
+</html>

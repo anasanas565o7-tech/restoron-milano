@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - مطعم ميلانو</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .password-toggle {
+            cursor: pointer;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="login-container rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2">
+                <!-- Login Form Section -->
+                <div class="p-8 lg:p-12">
+                    <div class="fade-in">
+                        <!-- Logo and Title -->
+                        <div class="text-center mb-8">
+                            <div class="inline-flex items-center justify-center w-20 h-20 bg-red-600 rounded-full mb-4">
+                                <i class="fas fa-utensils text-white text-3xl"></i>
+                            </div>
+                            <h1 class="text-3xl font-bold text-gray-800 mb-2">مطعم ميلانو</h1>
+                            <p class="text-gray-600">لوحة تحكم الإدارة</p>
+                        </div>
+
+                        <!-- Login Form -->
+                        <form id="loginForm" class="space-y-6">
+                            <!-- Email Field -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="email">
+                                    <i class="fas fa-envelope ml-2"></i>
+                                    البريد الإلكتروني
+                                </label>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email"
+                                    class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 text-right"
+                                    placeholder="admin@milanorestaurant.ma"
+                                    required
+                                >
+                            </div>
+
+                            <!-- Password Field -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="password">
+                                    <i class="fas fa-lock ml-2"></i>
+                                    كلمة المرور
+                                </label>
+                                <div class="relative">
+                                    <input 
+                                        type="password" 
+                                        id="password" 
+                                        name="password"
+                                        class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 text-right pr-12"
+                                        placeholder="أدخل كلمة المرور"
+                                        required
+                                    >
+                                    <button 
+                                        type="button" 
+                                        class="password-toggle absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                        onclick="togglePassword()"
+                                    >
+                                        <i class="fas fa-eye" id="passwordIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Remember Me & Forgot Password -->
+                            <div class="flex items-center justify-between">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="ml-2 text-red-600 focus:ring-red-500">
+                                    <span class="text-sm text-gray-600">تذكرني</span>
+                                </label>
+                                <a href="#" class="text-sm text-red-600 hover:text-red-800 transition">
+                                    نسيت كلمة المرور؟
+                                </a>
+                            </div>
+
+                            <!-- Error Message -->
+                            <div id="errorMessage" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
+                                <i class="fas fa-exclamation-circle ml-2"></i>
+                                <span id="errorText"></span>
+                            </div>
+
+                            <!-- Success Message -->
+                            <div id="successMessage" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+                                <i class="fas fa-check-circle ml-2"></i>
+                                <span>تم تسجيل الدخول بنجاح!</span>
+                            </div>
+
+                            <!-- Login Button -->
+                            <button 
+                                type="submit" 
+                                class="login-btn w-full text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center"
+                            >
+                                <i class="fas fa-sign-in-alt ml-2"></i>
+                                تسجيل الدخول
+                            </button>
+                        </form>
+
+                        <!-- Quick Access -->
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-600">
+                                ليس لديك حساب؟ 
+                                <a href="#" class="text-red-600 hover:text-red-800 font-semibold">تواصل مع الإدارة</a>
+                            </p>
+                        </div>
+
+                        <!-- Demo Account Info -->
+                        <div class="mt-8 p-4 bg-blue-50 rounded-lg">
+                            <p class="text-sm text-blue-800 text-center">
+                                <i class="fas fa-info-circle ml-2"></i>
+                                حساب تجريبي: admin@milanorestaurant.ma / admin123
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Section -->
+                <div class="bg-gradient-to-br from-red-600 to-red-800 p-8 lg:p-12 text-white">
+                    <div class="h-full flex flex-col justify-center">
+                        <h2 class="text-2xl font-bold mb-6">مميزات لوحة التحكم</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="feature-card flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-semibold mb-1">إحصائيات مفصلة</h3>
+                                    <p class="text-sm text-red-100">متابعة المبيعات والطلبات في الوقت الفعلي</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-card flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-semibold mb-1">إدارة القائمة</h3>
+                                    <p class="text-sm text-red-100">إضافة وتعديل الأصناف والأسعار بسهولة</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-card flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-semibold mb-1">إدارة الطلبات</h3>
+                                    <p class="text-sm text-red-100">مراقبة حالة الطلبات وتحديثها</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-card flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-semibold mb-1">إدارة العملاء</h3>
+                                    <p class="text-sm text-red-100">عرض بيانات العملاء وتاريخ الطلبات</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-card flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-semibold mb-1">إشعارات فورية</h3>
+                                    <p class="text-sm text-red-100">تلقي إشعارات عن الطلبات الجديدة</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Security Badge -->
+                        <div class="mt-8 p-4 bg-white bg-opacity-10 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-shield-alt text-2xl ml-3"></i>
+                                <div>
+                                    <h4 class="font-semibold">آمن ومحمي</h4>
+                                    <p class="text-sm text-red-100">نظام حماية متقدم للبيانات</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = document.getElementById('passwordIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.classList.remove('fa-eye');
+                passwordIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.classList.remove('fa-eye-slash');
+                passwordIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Initialize auth system
+        window.auth = new AuthSystem();
+        
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Hide any existing messages
+            errorMessage.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            
+            // Disable submit button and show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i>جاري تسجيل الدخول...';
+            
+            try {
+                // Use auth system to login
+                const result = await window.auth.login(email, password);
+                
+                if (result.success) {
+                    // Show success message
+                    successMessage.classList.remove('hidden');
+                    
+                    // Redirect to admin panel after delay
+                    setTimeout(() => {
+                        window.location.href = 'admin-panel.html';
+                    }, 1000);
+                    
+                } else {
+                    // Show error message
+                    errorText.textContent = result.message || 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+                    errorMessage.classList.remove('hidden');
+                }
+                
+            } catch (error) {
+                errorText.textContent = 'حدث خطأ أثناء تسجيل الدخول. يرجى المحاولة مرة أخرى.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt ml-2"></i>تسجيل الدخول';
+            }
+        });
+
+        // Check if user is already logged in
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.auth && window.auth.isAuthenticated()) {
+                // User is logged in, redirect to admin panel
+                window.location.href = 'admin-panel.html';
+            }
+        });
+
+        // Add enter key support for form fields
+        document.getElementById('email').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('password').focus();
+            }
+        });
+    </script>
+</body>
+</html>

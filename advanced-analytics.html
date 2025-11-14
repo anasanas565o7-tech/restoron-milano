@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التحليلات المتقدمة والرؤى الذكية - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="admin.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .analytics-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .analytics-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        .metric-change {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+        
+        .metric-change.positive {
+            color: #10b981;
+        }
+        
+        .metric-change.negative {
+            color: #ef4444;
+        }
+        
+        .insight-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        .insight-card.ai {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .insight-card.prediction {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .tab-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab-button:hover {
+            border-color: #7c3aed;
+        }
+        
+        .tab-button.active {
+            background: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+        
+        .prediction-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            border-left: 4px solid #10b981;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .prediction-card.high {
+            border-left-color: #10b981;
+        }
+        
+        .prediction-card.medium {
+            border-left-color: #f59e0b;
+        }
+        
+        .prediction-card.low {
+            border-left-color: #ef4444;
+        }
+        
+        .confidence-bar {
+            height: 0.5rem;
+            background: #e5e7eb;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: width 0.5s ease;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .trend-up {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .trend-down {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .trend-stable {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .secondary-btn:hover {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .export-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+        
+        .export-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+        
+        .heatmap-container {
+            background: #f9fafb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .heatmap-cell {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        
+        .ai-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .ai-badge i {
+            margin-left: 0.25rem;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #7c3aed;
+            border-radius: 50%;
+            width: 2rem;
+            height: 2rem;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .recommendation-item {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            border-right: 4px solid #7c3aed;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .recommendation-priority {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+        
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .priority-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .priority-low {
+            background: #d1fae5;
+            color: #059669;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-800 to-purple-700 text-white p-4 sticky top-0 z-50">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-chart-line text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">التحليلات المتقدمة</h1>
+                        <p class="text-purple-200 text-sm">رؤى ذكية وتحليلات متقدمة للأعمال</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="analyticsSystem.refreshData()" class="text-white">
+                        <i class="fas fa-sync-alt text-xl"></i>
+                    </button>
+                    <button onclick="analyticsSystem.showAIInsights()" class="text-white">
+                        <i class="fas fa-brain text-xl"></i>
+                    </button>
+                    <button onclick="analyticsSystem.exportReport()" class="text-white">
+                        <i class="fas fa-download text-xl"></i>
+                    </button>
+                    <button onclick="analyticsSystem.showSettings()" class="text-white">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4">
+        <!-- KPI Overview -->
+        <div class="kpi-grid">
+            <div class="metric-card">
+                <div class="metric-value">458.2K</div>
+                <div class="metric-label">إجمالي الإيرادات</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up ml-1"></i>
+                    +12.5% من الشهر الماضي
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-value">3,847</div>
+                <div class="metric-label">إجمالي الطلبات</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up ml-1"></i>
+                    +8.3% من الشهر الماضي
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-value">119.3 ر.س</div>
+                <div class="metric-label">متوسط قيمة الطلب</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up ml-1"></i>
+                    +3.8% من الشهر الماضي
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-value">94.7%</div>
+                <div class="metric-label">معدل رضا العملاء</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up ml-1"></i>
+                    +2.1% من الشهر الماضي
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+            <div class="insight-card ai">
+                <div class="ai-badge mb-3">
+                    <i class="fas fa-robot"></i>
+                    رؤية ذكية
+                </div>
+                <h4 class="text-lg font-bold mb-2">زيادة الطلب على البيتزا</h4>
+                <p class="text-sm mb-3">تم رفع طلبات البيتزا بنسبة 23% في الأسبوعين الماضيين. يُنصح بزيادة المخزون والترويج للعروض.</p>
+                <div class="text-xs opacity-75">تم التحديث: 5 دقائق مضت</div>
+            </div>
+            
+            <div class="insight-card prediction">
+                <div class="ai-badge mb-3">
+                    <i class="fas fa-chart-line"></i>
+                    تنبؤ
+                </div>
+                <h4 class="text-lg font-bold mb-2">ذروة الطلب المتوقعة</h4>
+                <p class="text-sm mb-3">من المتوقع زيادة الطلبات بنسبة 35% يومي الجمعة والسبت القادمين. يُنصح بزيادة عدد الموظفين.</p>
+                <div class="text-xs opacity-75">دقة التنبؤ: 87%</div>
+            </div>
+            
+            <div class="insight-card">
+                <div class="ai-badge mb-3">
+                    <i class="fas fa-lightbulb"></i>
+                    توصية
+                </div>
+                <h4 class="text-lg font-bold mb-2">تحسين القائمة</h4>
+                <p class="text-sm mb-3">أطباق الدجاج تظهر أداءً ضعيفاً. يُنصح بإعادة تصميم القائمة أو إضافة عروض ترويجية.</p>
+                <div class="text-xs opacity-75">تأثير متوقع: +15% إيرادات</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="flex border-b overflow-x-auto">
+                <button class="tab-button active" onclick="analyticsSystem.switchTab('overview')">نظرة عامة</button>
+                <button class="tab-button" onclick="analyticsSystem.switchTab('sales')">المبيعات</button>
+                <button class="tab-button" onclick="analyticsSystem.switchTab('customers')">العملاء</button>
+                <button class="tab-button" onclick="analyticsSystem.switchTab('products')">المنتجات</button>
+                <button class="tab-button" onclick="analyticsSystem.switchTab('predictions')">التنبؤات</button>
+                <button class="tab-button" onclick="analyticsSystem.switchTab('recommendations')">التوصيات</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overviewTab" class="tab-content active p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">نظرة عامة على الأداء</h3>
+                    <div class="flex gap-3">
+                        <select class="form-select" onchange="analyticsSystem.changeTimeRange(this.value)">
+                            <option value="7">آخر 7 أيام</option>
+                            <option value="30" selected>آخر 30 يوم</option>
+                            <option value="90">آخر 90 يوم</option>
+                            <option value="365">آخر سنة</option>
+                        </select>
+                        <button class="export-btn" onclick="analyticsSystem.exportCurrentView()">
+                            <i class="fas fa-download ml-1"></i>
+                            تصدير
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart -->
+                <div class="analytics-card mb-6">
+                    <h4 class="font-bold mb-4">اتجاهات الإيرادات</h4>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Orders and Customers Chart -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="analytics-card">
+                        <h4 class="font-bold mb-4">تحليل الطلبات</h4>
+                        <div class="chart-container">
+                            <canvas id="ordersChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h4 class="font-bold mb-4">نمو العملاء</h4>
+                        <div class="chart-container">
+                            <canvas id="customersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Heatmap -->
+                <div class="analytics-card">
+                    <h4 class="font-bold mb-4">خريطة الأداء الحرارية</h4>
+                    <div class="heatmap-container">
+                        <div class="grid grid-cols-7 gap-2 text-center text-xs mb-2">
+                            <div>الأحد</div>
+                            <div>الاثنين</div>
+                            <div>الثلاثاء</div>
+                            <div>الأربعاء</div>
+                            <div>الخميس</div>
+                            <div>الجمعة</div>
+                            <div>السبت</div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-2" id="heatmapGrid">
+                            <!-- Heatmap cells will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Tab -->
+            <div id="salesTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">تحليل المبيعات</h3>
+                    <div class="flex gap-3">
+                        <select class="form-select" onchange="analyticsSystem.filterSalesData(this.value)">
+                            <option value="all">جميع الفروع</option>
+                            <option value="main">الفرع الرئيسي</option>
+                            <option value="north">الفرع الشمالي</option>
+                            <option value="south">الفرع الجنوبي</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sales Performance -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-cash-register text-3xl text-green-600 mb-2"></i>
+                        <div class="text-2xl font-bold">458.2K ر.س</div>
+                        <div class="text-sm text-gray-600">إجمالي المبيعات</div>
+                        <div class="trend-indicator trend-up mt-2">
+                            <i class="fas fa-arrow-up ml-1"></i>
+                            +12.5%
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-receipt text-3xl text-blue-600 mb-2"></i>
+                        <div class="text-2xl font-bold">3,847</div>
+                        <div class="text-sm text-gray-600">عدد الفواتير</div>
+                        <div class="trend-indicator trend-up mt-2">
+                            <i class="fas fa-arrow-up ml-1"></i>
+                            +8.3%
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-chart-pie text-3xl text-purple-600 mb-2"></i>
+                        <div class="text-2xl font-bold">119.3 ر.س</div>
+                        <div class="text-sm text-gray-600">متوسط الفاتورة</div>
+                        <div class="trend-indicator trend-up mt-2">
+                            <i class="fas fa-arrow-up ml-1"></i>
+                            +3.8%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales by Category -->
+                <div class="analytics-card mb-6">
+                    <h4 class="font-bold mb-4">المبيعات حسب الفئة</h4>
+                    <div class="chart-container">
+                        <canvas id="salesByCategoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sales Trends -->
+                <div class="analytics-card">
+                    <h4 class="font-bold mb-4">اتجاهات المبيعات</h4>
+                    <div class="chart-container">
+                        <canvas id="salesTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div id="customersTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">تحليل العملاء</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="analyticsSystem.segmentCustomers()">
+                            <i class="fas fa-users ml-1"></i>
+                            تقسيم العملاء
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Metrics -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-user-plus text-2xl text-green-600 mb-2"></i>
+                        <div class="text-xl font-bold">1,247</div>
+                        <div class="text-sm text-gray-600">عملاء جدد</div>
+                    </div>
+                    
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-user-check text-2xl text-blue-600 mb-2"></i>
+                        <div class="text-xl font-bold">8,532</div>
+                        <div class="text-sm text-gray-600">عملاء نشطون</div>
+                    </div>
+                    
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-heart text-2xl text-red-600 mb-2"></i>
+                        <div class="text-xl font-bold">2,156</div>
+                        <div class="text-sm text-gray-600">عملاء مخلصون</div>
+                    </div>
+                    
+                    <div class="analytics-card text-center">
+                        <i class="fas fa-user-clock text-2xl text-orange-600 mb-2"></i>
+                        <div class="text-xl font-bold">423</div>
+                        <div class="text-sm text-gray-600">عملاء عائدون</div>
+                    </div>
+                </div>
+
+                <!-- Customer Segments -->
+                <div class="analytics-card mb-6">
+                    <h4 class="font-bold mb-4">شرائح العملاء</h4>
+                    <div class="chart-container">
+                        <canvas id="customerSegmentsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Customer Lifetime Value -->
+                <div class="analytics-card">
+                    <h4 class="font-bold mb-4">قيمة العميل مدى الحياة</h4>
+                    <div class="chart-container">
+                        <canvas id="clvChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productsTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">تحليل المنتجات</h3>
+                    <div class="flex gap-3">
+                        <select class="form-select" onchange="analyticsSystem.filterProducts(this.value)">
+                            <option value="all">جميع المنتجات</option>
+                            <option value="popular">الأكثر شعبية</option>
+                            <option value="profitable">الأكثر ربحاً</option>
+                            <option value="underperforming">ضعيف الأداء</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Top Products -->
+                <div class="analytics-card mb-6">
+                    <h4 class="font-bold mb-4">أفضل المنتجات مبيعاً</h4>
+                    <div class="space-y-3" id="topProductsList">
+                        <!-- Products will be listed here -->
+                    </div>
+                </div>
+
+                <!-- Product Performance -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="analytics-card">
+                        <h4 class="font-bold mb-4">أداء المنتجات</h4>
+                        <div class="chart-container">
+                            <canvas id="productPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h4 class="font-bold mb-4">ربحية المنتجات</h4>
+                        <div class="chart-container">
+                            <canvas id="productProfitabilityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predictions Tab -->
+            <div id="predictionsTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">التنبؤات الذكية</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="analyticsSystem.generatePredictions()">
+                            <i class="fas fa-brain ml-1"></i>
+                            توليد تنبؤات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Prediction Cards -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="predictionsList">
+                    <!-- Predictions will be listed here -->
+                </div>
+
+                <!-- Forecast Chart -->
+                <div class="analytics-card mt-6">
+                    <h4 class="font-bold mb-4">توقعات الإيرادات</h4>
+                    <div class="chart-container">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Tab -->
+            <div id="recommendationsTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">التوصيات الذكية</h3>
+                    <div class="flex gap-3">
+                        <button class="action-btn" onclick="analyticsSystem.refreshRecommendations()">
+                            <i class="fas fa-sync ml-1"></i>
+                            تحديث التوصيات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recommendations List -->
+                <div class="space-y-4" id="recommendationsList">
+                    <!-- Recommendations will be listed here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Insights Modal -->
+    <div id="aiInsightsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">الرؤى الذكية</h3>
+                <button onclick="analyticsSystem.closeModal('aiInsightsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="aiInsightsContent">
+                <!-- AI insights will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">إعدادات التحليل</h3>
+                <button onclick="analyticsSystem.closeModal('settingsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="analyticsSettingsForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">فترة التحليل الافتراضية</label>
+                        <select class="form-select">
+                            <option value="7">آخر 7 أيام</option>
+                            <option value="30" selected>آخر 30 يوم</option>
+                            <option value="90">آخر 90 يوم</option>
+                            <option value="365">آخر سنة</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">معدل تحديث البيانات</label>
+                        <select class="form-select">
+                            <option value="5">كل 5 دقائق</option>
+                            <option value="15" selected>كل 15 دقيقة</option>
+                            <option value="30">كل 30 دقيقة</option>
+                            <option value="60">كل ساعة</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">دقة التنبؤات</label>
+                        <select class="form-select">
+                            <option value="low">منخفضة</option>
+                            <option value="medium" selected>متوسطة</option>
+                            <option value="high">عالية</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">لغة التقارير</label>
+                        <select class="form-select">
+                            <option value="ar" selected>العربية</option>
+                            <option value="en">الإنجليزية</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الإشعارات</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="ml-2" checked>
+                            <span>إشعارات الرؤى الذكية</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="ml-2" checked>
+                            <span>إشعارات التنبؤات</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="ml-2">
+                            <span>إشعارات التوصيات</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="button" class="flex-1 secondary-btn" onclick="analyticsSystem.closeModal('settingsModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="flex-1 action-btn">
+                        حفظ الإعدادات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/advanced-analytics.js"></script>
+</body>
+</html>

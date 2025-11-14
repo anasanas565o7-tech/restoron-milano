@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العروض والتخفيضات - مطعم روما الإيطالي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <style>
+        .offer-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .offer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .countdown-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .coupon-code {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .coupon-code::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+        
+        .loyalty-tier {
+            transition: all 0.3s ease;
+        }
+        
+        .loyalty-tier:hover {
+            transform: scale(1.02);
+        }
+        
+        .floating-badge {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-red-800 to-red-700 text-white shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <i class="fas fa-utensils text-2xl"></i>
+                    <h1 class="text-2xl font-bold">مطعم روما الإيطالي</h1>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="hover:text-red-200 transition">الرئيسية</a>
+                    <a href="menu.html" class="hover:text-red-200 transition">القائمة</a>
+                    <a href="about.html" class="hover:text-red-200 transition">من نحن</a>
+                    <a href="gallery.html" class="hover:text-red-200 transition">المعرض</a>
+                    <a href="opinions.html" class="hover:text-red-200 transition">الآراء</a>
+                    <a href="offers.html" class="hover:text-red-200 transition font-bold">العروض</a>
+                    <a href="contact.html" class="hover:text-red-200 transition">اتصل بنا</a>
+                    
+                    <!-- Language Switcher -->
+                    <div class="language-switcher relative">
+                        <button class="flex items-center space-x-reverse space-x-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition">
+                            <span class="current-lang">🇸🇦 العربية</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        <div class="language-dropdown absolute top-full right-0 mt-2 bg-white rounded-lg shadow-lg min-w-max hidden z-50">
+                            <!-- Dropdown content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <i class="fas fa-percentage ml-3"></i>
+                العروض والتخفيضات
+            </h2>
+            <p class="text-xl opacity-90">استمتع بأفضل العروض والخصومات الحصرية</p>
+        </div>
+    </section>
+
+    <!-- Current Offers -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">
+                <i class="fas fa-fire text-red-600 ml-3"></i>
+                العروض الحالية
+            </h3>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Offer 1 -->
+                <div class="offer-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="عرض البيتزا" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            -30%
+                        </div>
+                        <div class="absolute top-4 right-4 countdown-badge bg-yellow-500 text-black px-3 py-1 rounded-full text-sm font-bold">
+                            <i class="fas fa-clock ml-1"></i>
+                            ينتهي قريباً
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">يوم البيتزا المزدوج</h4>
+                        <p class="text-gray-600 mb-4">اطلب بيتزا واحصل على الثانية مجاناً كل يوم ثلاثاء</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-500 line-through">80 درهم</span>
+                            <span class="text-2xl font-bold text-red-600">40 درهم</span>
+                        </div>
+                        <div class="coupon-code text-white text-center py-2 px-4 rounded-lg font-bold mb-4">
+                            PIZZA2024
+                        </div>
+                        <button class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition">
+                            استخدم العرض
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Offer 2 -->
+                <div class="offer-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1473093226795-af9932fe5856?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="عرض العائلة" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4 bg-green-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            عائلي
+                        </div>
+                        <div class="absolute top-4 right-4 bg-purple-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            <i class="fas fa-users ml-1"></i>
+                            4+ أشخاص
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">باقة العائلة السعيدة</h4>
+                        <p class="text-gray-600 mb-4">وجبة كاملة لـ 4 أشخاص بسعر مميز</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-500 line-through">300 درهم</span>
+                            <span class="text-2xl font-bold text-red-600">199 درهم</span>
+                        </div>
+                        <ul class="text-sm text-gray-600 mb-4">
+                            <li><i class="fas fa-check text-green-500 ml-2"></i>باستا + بيتزا كبيرة</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i>4 مشروبات + سلطة</li>
+                            <li><i class="fas fa-check text-green-500 ml-2"></i>حلوى + توصيل مجاني</li>
+                        </ul>
+                        <button class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition">
+                            اطلب الباقة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Offer 3 -->
+                <div class="offer-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="عرض السحور" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            رمضاني
+                        </div>
+                        <div class="absolute top-4 right-4 floating-badge bg-yellow-500 text-black px-3 py-1 rounded-full text-sm font-bold">
+                            <i class="fas fa-moon ml-1"></i>
+                            السحور فقط
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">سفرة رمضان كريمة</h4>
+                        <p class="text-gray-600 mb-4">وجبات سحور متنوعة للعائلة والضيوف</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-500 line-through">150 درهم</span>
+                            <span class="text-2xl font-bold text-red-600">89 درهم</span>
+                        </div>
+                        <div class="bg-blue-50 text-blue-800 p-3 rounded-lg mb-4 text-sm">
+                            <i class="fas fa-info-circle ml-2"></i>
+                            يتضمن: شوربة + main dish + سلطة + حلوى + مشروب
+                        </div>
+                        <button class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition">
+                            احجز السحور
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loyalty Program -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">
+                <i class="fas fa-crown text-yellow-500 ml-3"></i>
+                برنامج الولاء
+            </h3>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Bronze Tier -->
+                <div class="loyalty-tier border-2 border-gray-300 rounded-xl p-6 text-center">
+                    <div class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-medal text-3xl text-gray-600"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-2">برونزي</h4>
+                    <p class="text-gray-600 mb-4">عضو جديد</p>
+                    <div class="text-3xl font-bold text-gray-700 mb-4">5%</div>
+                    <p class="text-sm text-gray-600 mb-4">خصم على كل طلب</p>
+                    <ul class="text-sm text-gray-600 text-right">
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>نقاط على كل طلب</li>
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>عروض حصرية</li>
+                    </ul>
+                </div>
+
+                <!-- Silver Tier -->
+                <div class="loyalty-tier border-2 border-blue-400 rounded-xl p-6 text-center relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-4 py-1 rounded-full text-sm">
+                        الأكثر شعبية
+                    </div>
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-medal text-3xl text-blue-600"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-2">فضي</h4>
+                    <p class="text-gray-600 mb-4">10+ طلبات</p>
+                    <div class="text-3xl font-bold text-blue-600 mb-4">10%</div>
+                    <p class="text-sm text-gray-600 mb-4">خصم على كل طلب</p>
+                    <ul class="text-sm text-gray-600 text-right">
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>جميع مزايا البرونزي</li>
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>توصيل مجاني</li>
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>هدايا عيد الميلاد</li>
+                    </ul>
+                </div>
+
+                <!-- Gold Tier -->
+                <div class="loyalty-tier border-2 border-yellow-400 rounded-xl p-6 text-center">
+                    <div class="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-crown text-3xl text-yellow-600"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-2">ذهبي</h4>
+                    <p class="text-gray-600 mb-4">25+ طلب</p>
+                    <div class="text-3xl font-bold text-yellow-600 mb-4">15%</div>
+                    <p class="text-sm text-gray-600 mb-4">خصم على كل طلب</p>
+                    <ul class="text-sm text-gray-600 text-right">
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>جميع مزايا الفضي</li>
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>وليمة مجانية سنوياً</li>
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>خدمة عملاء مميزة</li>
+                        <li><i class="fas fa-check text-green-500 ml-2"></i>دعوات لفعاليات خاصة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-16 bg-gradient-to-r from-red-600 to-red-700 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-3xl font-bold mb-4">
+                <i class="fas fa-envelope ml-3"></i>
+                اشترك في نشرتنا البريدية
+            </h3>
+            <p class="text-xl mb-8 opacity-90">احصل على أحدث العروض والخصومات الحصرية مباشرة على بريدك</p>
+            <form class="max-w-md mx-auto flex gap-4">
+                <input type="email" placeholder="بريدك الإلكتروني" class="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                <button type="submit" class="bg-yellow-500 text-black px-6 py-3 rounded-lg hover:bg-yellow-400 transition font-bold">
+                    اشترك الآن
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">مطعم روما الإيطالي</h3>
+                    <p class="text-gray-300">تذوق الطعم الأصيل لإيطاليا في قلب الرياض</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-300 hover:text-white">الرئيسية</a></li>
+                        <li><a href="menu.html" class="text-gray-300 hover:text-white">القائمة</a></li>
+                        <li><a href="offers.html" class="text-gray-300 hover:text-white">العروض</a></li>
+                        <li><a href="contact.html" class="text-gray-300 hover:text-white">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">تواصل معنا</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><i class="fas fa-phone ml-2"></i>+966 50 123 4567</li>
+                        <li><i class="fas fa-envelope ml-2"></i>info@romarestaurant.sa</li>
+                        <li><i class="fas fa-map-marker-alt ml-2"></i>شارع الملك فهد، الرياض</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">تابعنا على</h4>
+                    <div class="flex space-x-reverse space-x-4">
+                        <a href="#" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="bg-pink-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-pink-700 transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="bg-blue-400 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-700 transition">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-300">&copy; 2024 مطعم روما الإيطالي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="translations.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/offers.js"></script>
+</body>
+</html>
